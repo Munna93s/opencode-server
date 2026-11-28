@@ -1,0 +1,37 @@
+EDIT MANIFEST — Khatarnak bright drift edit
+Output: clips/drift_khatarnak_bright_edit.mp4 (1080x1920, 30fps, 18.27s)
+
+Sources:
+- A: 11944772_2160_3840_60fps.mp4 (6.15s, 4K60, silent)
+- B: 11943707_2160_3840_60fps.mp4 (22.08s, 4K60, silent)
+
+SAME-CAR CHECK
+- High-resolution side-by-side vision: SAME car — bright yellow body, black
+  multi-spoke rims, black mirrors, matching rear spoiler/body shape.
+- Confidence: medium-high. Cloud vision gave conflicting model labels (Z4 / E46),
+  so no exact model is claimed. Both clips are from the same mountain drift event.
+- Video B also contains other cars (lime green ~8s, white ~20s) and a parked
+  yellow car (~6s, ~10s). Those parts were EXCLUDED to keep one-car identity.
+
+PLAYBOOK SKILLS USED (playbooks/car-reel-editing-playbook.md)
+- V1 Street Drift Montage: smoke as hero, one big bold word per beat, hard cuts.
+- V10 Aggressive: triple flash-burst opener in the first ~1.4s.
+- V11 Beat-synced: ~0.42s beat grid at 144 BPM; cuts across the beat.
+- V25 Flash-open detail chain idea, without the low-key grade.
+- on-screen-text-writer skill: one headline per beat (DRIFT / SEND / SMOKE).
+- User constraint: "jayada dark mat karna" — NO dark grade.
+
+EDIT DETAILS
+- 18 segments: 3 white flash frames + 15 drift clips alternated from A and B.
+- Hard cuts only. No fade, dissolve, speed-ramp or whip-pan.
+- Text overlays (own words, not copied from any creator): DRIFT (white, 0.1-1.3s),
+  SEND (white, 11.1-12.3s), SMOKE (red, 12.3-13.5s). Heavy bold sans, shadowed.
+- Grade: brightness +0.01, contrast x1.05, saturation x1.07.
+- Verified brightness: YAVG mean 130.8 (min 121.7, max 239 from white flashes)
+  — bright throughout, never darkened.
+- Audio: both sources silent. Added a fully original 144 BPM synthesized beat
+  (kick/snare/hats/bass, no samples or loops): /tmp/opencode/drift_check/original_drift_beat.wav,
+  generator: /tmp/opencode/drift_check/gen_drift_beat.py.
+- No handle, username, watermark or creator words added.
+
+Caveat: underlying footage belongs to its source owner; confirm publishing rights.
