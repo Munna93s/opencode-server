@@ -345,6 +345,10 @@ if [ -d "$SCRIPT_DIR/skills" ]; then
   cp -a "$SCRIPT_DIR/skills/." "$HOME/.config/opencode/skill/"
   echo "    restored: $(find "$SCRIPT_DIR/skills" -name SKILL.md | wc -l) skill(s)"
 fi
+# Saved car-reel style (28 Nov 2026): V32 clean-showcase template + analysis skill.
+# Prompt-only skill — no new pip/npm/apt packages; restored by the generic cp above.
+# Source analysis: playbooks/car-reel-editing-playbook.md (VIDEO 32).
+echo "    car-reel-style ready: skills/car-reel-style + templates/car-reel-clean-showcase.md (no new packages)"
 # Marketing skills for AI agents (coreyhaines31/marketingskills, MIT; installed
 # 2026-11-28): 53 SKILL.md folders vendored into ./skills. Their instructions
 # cross-reference repo-level `tools/` and `scripts/` docs, so restore those

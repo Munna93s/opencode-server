@@ -8,6 +8,8 @@
 # NOT pip — no requirements.txt entries needed. They are the final link of the
 # rate-limit fallback chain, so model limits can never kill a session.
 # vision.sh uses only stdlib (base64, json, urllib) for the Ollama REST fallback.
+# car-reel-style skill (saved 2026-11-28): prompt-only; uses already-installed
+# ffmpeg, tesseract CLI and image-vision (stdlib vision.sh). No new pip entries.
 
 argcomplete==3.7.2
 attrs==25.4.0

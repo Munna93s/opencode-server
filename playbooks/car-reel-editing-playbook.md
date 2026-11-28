@@ -1517,3 +1517,73 @@ YAVG ~58 (logo section 22-30). Effort: LOW.
 **💸 Meme loop →** V31: 34s, title→chaos→controller loop ×6, crash+explosion payoff, emoji variants.
 
 **Handle/watermark rule (user, 28 Nov):** koi bhi handle name playbook me nahi; watermarks sirf "detect" note, never replicated. Apni identity editing pattern se banao (flash grid, color order, detail chain), kisi ke mark se nahi.
+
+---
+
+# ═══════════════════════════════════════════════
+# BATCH 10 — CLEAN SHOWCASE (28 Nov 2026)
+# ═══════════════════════════════════════════════
+
+## VIDEO 32 — Lime-Green Audi R8 Forest-Road Clean Showcase
+**File:** `From Klickpin.com- Clean Wedding Sign Ideas Worth Trying-pin-id-1076782592153368593.mp4` (naam wedding sign ka tha, andar **car reel** thi — analysis visual ke hisaab se kiya gaya).
+**Technical:** 720x1280 (9:16), 30fps, **16.05s**, 477 frames, H.264 ~3.1 Mbps (6.0 MB), AAC stereo 44.1kHz. YAVG **81.4** (67.3–105.5) — natural daylight grade, koi flash nahi.
+
+### Format
+- **Clean stationary-car showcase**: ek hi lime-green Audi R8, forest road par khadi, golden-hour + wet asphalt. 8 locked-off angles; detail shot aur full-car shot alternate.
+- Koi added text, caption, sticker ya title card nahi. Sirf in-scene badging (Audi rings, "V10", rear plate) — wo car ka hissa hai, copy nahi.
+- **⚠️ Watermark/handle:** frame me koi watermark ya handle nahi mila; filename me "Klickpin" tha — user ke rule ke mutabik ignore kiya gaya, kahin likha/copy nahi.
+
+### Hook (first ~1.07s)
+- Low-angle front-corner detail: lime paint + headlight + honeycomb grille + splitter, wet road, trees blur me. Text nahi — **car khud hook** hai (V2/V9 wala rule dobara confirm).
+
+### Beat structure (scene cuts >0.25: 1.07, 2.80, 4.53, 6.33, 8.23, 10.17, 12.07)
+1. **0.00–1.07s** — Front detail: headlight, grille, front splitter, low angle.
+2. **1.07–2.80s** — Full front head-on, car centered on road.
+3. **2.80–4.53s** — Headlight macro with Audi rings (detail beat).
+4. **4.53–6.33s** — Rear 3/4 low: taillight bar, rear wheel, mirror.
+5. **6.33–8.23s** — Side-fender **"V10"** badge close-up (identity anchor).
+6. **8.23–10.17s** — Full rear head-on: rings + license plate.
+7. **10.17–12.07s** — Full front head-on **repeat** (same angle as beat 2).
+8. **12.07–16.05s** — Front 3/4 low hero shot, **4s hold** — reel ka longest beat, ending anchor.
+
+### Pacing
+- **7 hard cuts / 16s** = har ~1.8–1.9s ek naya angle; aakhri shot 4s tak hold.
+- Audio RMS peak grid ~**0.55s** (~109 BPM); cuts lagbhag **har 3 beat** par — fast nahi, par beat-aware.
+- Koi zoom, speed-ramp, whip-pan, flash, fade ya dissolve nahi. Cut = sirf angle change.
+
+### Technique (SAVE KARNE LAYAK)
+- **Detail ↔ full alternation**: `detail (light/badge) → full car → detail → full car` — viewer ko poora car bhi dikhta hai aur premium details bhi.
+- **Repeat = template, galti nahi**: front head-on do baar (beat 2 aur 7) aur ending par front 3/4. Ye "recurring angle" pattern hai (V31 ke loop ki slow version).
+- **Low camera har shot me** — car aggressive/hero lagti hai, road reflections + tree canopy depth dete hain.
+- **Text-zero cinematic**: 9:16 pure frame, letterbox nahi; in-scene badges/plate hi "text" hai.
+- **Natural grade**: YAVG ~81, chartreuse body + black accents + wet grey asphalt + warm sunlight. Color tweak nahi.
+
+**Effort:** LOW (8 angles, hard cuts, zero VFX). | **Reuse:** apni car ke 6–8 angles → detail↔full order → 1.8s grid → last 3–4s hero hold → text nahi.
+
+---
+
+# CROSS-VIDEO PATTERNS — BATCH 10 (naye numbered rules 43–47)
+
+### 43. Clean showcase ka 8-shot template (V32)
+- `front-detail → front-full → light-macro → rear-3/4 → badge-macro → rear-full → front-full (repeat) → front-3/4 hero hold`.
+- Ye V2 (3 angles) ka expanded version hai: zyada detail shots, par wahi slow pace.
+
+### 44. Repeat angles pattern banate hain (V7/V9/V32)
+- Same angle do baar dikhana "copy-paste" nahi — viewer ko anchor deta hai. V32 me front head-on 2×, V31 me title card 6×.
+
+### 45. Text-zero ab 7/10 reels (V32 update)
+- Added text sirf V1 (event words), V6 (2x caption), V31 (title card) me. Clean showcase me **zero** — V2, V9, V23, V25–V30, V32.
+
+### 46. Cut grid = 3 beats (V32)
+- 0.55s beat × 3 ≈ 1.8s per shot. Music-only reel me BPM nikaal kar cut uske 3-beat multiple par rakhne se "synced" feel aata hai bina flash ke.
+
+### 47. File name content guarantee nahi karta (V32)
+- "Wedding sign" wale naam ki file me car reel thi. Analysis hamesha **frames + audio** se karo, filename se nahi. Handle/watermark filename me ho to bhi ignore.
+
+---
+
+## QUICK REFERENCE — BATCH 10 ADDITIONS
+
+**🚗 Clean forest-road showcase →** V32: 16s, 7 hard cuts (~1.8s), 8 angles, detail↔full, text zero, YAVG 81, last 4s hero hold. Ready template: `templates/car-reel-clean-showcase.md`, skill: `skills/car-reel-style/SKILL.md`.
+
+**Handle/watermark rule (user, 28 Nov, re-confirm):** koi bhi handle name playbook ya template me nahi; watermarks sirf "detect" note, never replicated. Apni identity editing pattern se banao (angle order, cut grid, detail chain), kisi ke mark se nahi.
