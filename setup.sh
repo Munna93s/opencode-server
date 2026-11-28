@@ -354,6 +354,11 @@ echo "    car-reel-style ready: skills/car-reel-style + templates/car-reel-clean
 # packages; restored to ~/.config/opencode/skill by the generic cp above.
 # Source/attribution: templates/skilldb-automotive-skills.md.
 echo "    automotive skills ready: 10 skills (no new packages)"
+# AI car prompts (added 2026-11-28): credited 18-prompt automotive catalog from
+# zsky.ai/blog/ai-car-prompts, with a reusable prompt formula and local generator
+# routing (ComfyUI / Open-Sora / ZSky AI). Prompt-only SKILL.md + attribution in
+# templates/ai-car-prompts.md; restored to ~/.config/opencode/skill by the cp above.
+echo "    ai-car-prompts ready: 18 prompts + ComfyUI/ZSky routing (no new packages)"
 # Marketing skills for AI agents (coreyhaines31/marketingskills, MIT; installed
 # 2026-11-28): 53 SKILL.md folders vendored into ./skills. Their instructions
 # cross-reference repo-level `tools/` and `scripts/` docs, so restore those

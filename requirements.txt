@@ -274,3 +274,11 @@ instagram-growth-os==1.0.1
 # ~/.config/opencode/skill by setup.sh step [5/8]. Content was read from the
 # public skill pages; no SkillDB API key or CLI install is required.
 # Source/attribution: templates/skilldb-automotive-skills.md.
+#
+# --- AI car prompts skill (added 2026-11-28) ---
+# skills/ai-car-prompts/SKILL.md: 18 credited automotive prompt examples from
+# zsky.ai/blog/ai-car-prompts + reusable prompt formula + generator routing.
+# NO new pip/npm/apt package (prompt-only). Optional generators already covered:
+# ComfyUI (./ComfyUI, needs a checkpoint) and Open-Sora (./Open-Sora), both local
+# and CPU-only here; ZSky AI is an external free web generator with a watermark.
+# Source/attribution: templates/ai-car-prompts.md.
