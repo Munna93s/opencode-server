@@ -1,0 +1,36 @@
+EDIT MANIFEST — Clean pro edit v2 (replaces the shaky version)
+Output: clips/black_porsche_clean_pro_v2.mp4
+1080x1920, 30fps, 10.40s, 312 frames
+
+WHY THIS VERSION
+- Previous version had too much shake and random flashes; the car was hard to
+  follow. This version has ZERO shake, no black frames, no random flash cuts.
+- Hook starts at 1.20s because the first ~1s of the source crops the car.
+
+SOURCE
+- /tmp/opencode/uploads/6a7239e7-1bdf-4e8c-bd25-b18b2ecb43e2/17685213_1080_1920_30fps.mp4
+- 1080x1920, 29.97fps, 5.91s, silent. Black Porsche on a sunny highway.
+- No source text, watermark or handle. Exact model not claimed.
+
+PLAYBOOK / SKILLS USED
+- V32 clean showcase: full-frame hero shots, controlled hard cuts, no clutter.
+- V11 beat-synced cuts on a 150 BPM grid (~0.4s per beat).
+- V25 detail-chain idea, kept subtle: full -> medium -> tight -> full.
+- reel-analyzer + on-screen-text-writer: restrained lower-left headlines only.
+
+EDIT DETAILS
+- 14 segments, hard cuts only. No fade, dissolve, shake, whip-pan or flash.
+- Durations follow the beat: 0.8/0.4/0.4/0.8/0.4/0.8/0.4/0.8/0.4/0.8/1.2/1.2/0.8/1.2s.
+- Speed: mostly 1.0x, two controlled 0.7x slows, one 1.5x burst, 0.8x and
+  0.75x payoff holds. No chaotic speed-ramping.
+- Crops are STATIC (no camera-shake expressions): full/left/right/center/tight.
+- Overlays small and lower-left: FAST LANE (0.0-0.8s), FULL THROTTLE (6.0-7.2s).
+  Original words, not copied from any creator. No centre-screen shouting.
+- Grade: brightness +0.008, contrast x1.04, saturation x1.05.
+- Verified brightness: YAVG mean 115.4, min 110.6, max 135.2 — bright throughout.
+- Audio: source silent. Original 150 BPM synthesized beat (no samples/loops):
+  /tmp/opencode/newreel/original_speed_beat.wav
+  generator: /tmp/opencode/newreel/gen_speed_beat.py
+- No handle, username, watermark or creator branding added.
+
+Caveat: underlying footage belongs to its source owner; confirm publishing rights.
