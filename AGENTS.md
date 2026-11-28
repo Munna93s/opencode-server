@@ -4,6 +4,16 @@
 
 जब भी यूज़र इस सर्वर पर कोई नया skill, tool, python/npm/apt पैकेज या AI मॉडल इंस्टॉल करवाए, तो काम पूरा होते ही तुरंत `setup.sh`, `requirements.txt` और `skills/` फ़ोल्डर को अपडेट करो। इसके बाद बड़ी वीडियो फ़ाइलों (`*.mp4`, `*.zip`) को छोड़कर बाकी सभी बदलावों को सीधे GitHub रिपॉजिटरी (`Munna93s/opencode-server`) में push कर दो।
 
+### GitHub par media kabhi upload mat karein (HARD RULE)
+
+GitHub storage kam hai. **Koi bhi video, photo, audio ya clip** (`.mp4`, `.mov`, `.zip`, `.jpg`, `.png`, `.mp3`, `.wav` etc.) repo, release, release asset, GitHub LFS, gist ya kisi bhi GitHub-backed jagah par push/upload mat karein. Ye files hamesha local (`.gitignore` wali jagah) ya `/tmp/opencode` me rakhein. Sirf text manifests (`.txt`, `.md`, `.json`, `.srt`), scripts aur code GitHub par ja sakte hain.
+
+Agar user ko download link chahiye, to GitHub release asset ka istemal **nahi** karein — temporary file host (jaise tmpfiles.org) use karein aur clearly batayein ki link expire hoga. Kabhi bhi "permanent link" ke liye GitHub pe media na daalein.
+
+### English (same rule)
+
+GitHub storage is limited. **Never upload any video, photo, audio or clip** to the repository, a release, a release asset, LFS, a gist, or anywhere GitHub-backed. Keep those files local / in `/tmp/opencode`. Only text manifests (`.txt`, `.md`, `.json`, `.srt`), scripts and code may be pushed. If the user wants a download link, use a temporary host and say it expires — never create a GitHub release asset for media.
+
 ### English (same rule, for reference)
 
 Whenever the user installs any new skill, tool, Python/npm/apt package, or AI model on this server, immediately update `setup.sh`, `requirements.txt`, and the `skills/` folder as soon as the work is done. Then push every change except large video files (`*.mp4`, `*.zip`) directly to the GitHub repository `Munna93s/opencode-server`.
