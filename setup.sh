@@ -345,6 +345,15 @@ if [ -d "$SCRIPT_DIR/skills" ]; then
   cp -a "$SCRIPT_DIR/skills/." "$HOME/.config/opencode/skill/"
   echo "    restored: $(find "$SCRIPT_DIR/skills" -name SKILL.md | wc -l) skill(s)"
 fi
+# Marketing skills for AI agents (coreyhaines31/marketingskills, MIT; installed
+# 2026-11-28): 53 SKILL.md folders vendored into ./skills. Their instructions
+# cross-reference repo-level `tools/` and `scripts/` docs, so restore those
+# alongside the installed skills at ~/.config/opencode/{tools,scripts}.
+# No new pip/npm packages — see templates/marketing-skills.md for attribution.
+mkdir -p "$HOME/.config/opencode/tools" "$HOME/.config/opencode/scripts"
+cp -a "$SCRIPT_DIR/tools/." "$HOME/.config/opencode/tools/"
+cp -a "$SCRIPT_DIR/scripts/." "$HOME/.config/opencode/scripts/"
+echo "    marketing skills ready: 53 skills + tools/scripts support (no new packages)"
 # YouTube agent skills (11 yt-* skills vendored from
 # Jakeschincariol/youtube-agent-skill, MIT; see templates/youtube/README.md).
 # Six stdlib-only Python tools need no pip install. All skills share one voice
@@ -418,7 +427,7 @@ except Exception:
     cfg = {}
 cfg["$schema"] = "https://opencode.ai/config.json"
 # Default is the free `big-pickle` model: it reliably uses tools, AGENTS.md and
-# all 82 skills. Local Ollama models are opt-in (`unlimited` command, or /model
+# all 135 skills. Local Ollama models are opt-in (`unlimited` command, or /model
 # in the TUI) — a 7B model loops on OpenCode's tool protocol with this many
 # skills, so it must NOT be the default.
 # Image input goes through skills/image-vision/vision.sh -> local qwen2.5vl:3b.
@@ -641,7 +650,7 @@ if command -v ollama >/dev/null 2>&1; then
   # Local models: no cloud rate limit, no API key, work offline after install.
   # Opt-in via `unlimited`, UNLIMITED_MODEL=..., or /model in the TUI. They are
   # the last link in config/rate-limit-fallback.json (offline safety net), never
-  # the default: 7B models loop on tools with the full 82-skill tool schema.
+  # the default: 7B models loop on tools with the full 135-skill tool schema.
   #   qwen2.5vl:3b     ~3.2 GB  vision / OCR for skills/image-vision
   #   qwen2.5:7b       ~4.7 GB  general text, opt-in local model
   #   qwen2.5-coder:7b ~4.7 GB  code-focused variant
@@ -657,7 +666,7 @@ if command -v ollama >/dev/null 2>&1; then
   done
   # NVIDIA Nemotron 3 Nano 4B is not in the Ollama library; import the official
   # Q4_K_M GGUF once. CPU-only friendly, no key, no cloud quota. Tools stay off
-  # in opencode.json because a 4B model loops on the 82-skill tool schema.
+  # in opencode.json because a 4B model loops on the 135-skill tool schema.
   NEMOTRON_GGUF="$HOME/.cache/opencode-models/NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf"
   if ! ollama list 2>/dev/null | awk '$1=="nemotron3-nano:4b" {found=1} END{exit !found}'; then
     mkdir -p "$(dirname "$NEMOTRON_GGUF")" /tmp/opencode
@@ -669,7 +678,7 @@ if command -v ollama >/dev/null 2>&1; then
     fi
     if [ -f "$NEMOTRON_GGUF" ]; then
       # 8K context keeps CPU prefill fast; the 4B model stalls on the huge
-      # AGENTS.md + 82-skill prompt in this repo workspace. Use it from a
+      # AGENTS.md + 135-skill prompt in this repo workspace. Use it from a
       # clean directory (or plain `ollama run`), not as a coding agent here.
       printf 'FROM %s\nPARAMETER num_ctx 8192\n' "$NEMOTRON_GGUF" \
         > /tmp/opencode/nemotron3-nano.Modelfile

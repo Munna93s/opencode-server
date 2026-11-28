@@ -254,3 +254,12 @@ instagram-growth-os==1.0.1
 # repo docs/code search. Catalogue review: templates/mcp-review.md. The other
 # 19 Claude/IDE repos in that review were deliberately not installed (they
 # duplicate OpenCode or require Anthropic/model API keys).
+
+# --- Marketing skills for AI agents (installed 2026-11-28) ---
+# coreyhaines31/marketingskills (MIT): 53 SKILL.md folders vendored into skills/
+# with their linked tools/ and scripts/ support docs (source/attribution in
+# templates/marketing-skills.md). NO new pip/npm package: the skills are prompts
+# and the support files are Markdown / stdlib JS / Python. Optional tool
+# integrations (Ahrefs, Semrush, AIsa, etc.) need their own API keys and may be
+# paid; the core skills work without them. setup.sh restores these to
+# ~/.config/opencode/{skill,tools,scripts}.
