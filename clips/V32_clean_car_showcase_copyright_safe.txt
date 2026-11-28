@@ -1,0 +1,25 @@
+EDIT MANIFEST — V32 clean car showcase (car-reel-style skill)
+Output: clips/V32_clean_car_showcase_copyright_safe.mp4
+Source: /tmp/opencode/uploads/2d5cc1ea-985f-44d7-82c3-717bea1daa45/From Klickpin.com- Clean Wedding Sign Ideas Worth Trying-pin-id-1076782592153368593.mp4
+
+Applied template (playbooks/car-reel-editing-playbook.md -> VIDEO 32;
+templates/car-reel-clean-showcase.md):
+- 9:16 720x1280, 30fps, 15.13s, 454 video frames.
+- 8 shots, 7 hard cuts at 0.93 / 2.60 / 4.23 / 5.93 / 7.73 / 9.53 / 11.33s
+  (~1.7-1.8s per shot, final hero hold ~3.8s). No flash, fade, zoom or speed ramp.
+- Order: front detail -> full front -> light macro -> rear 3/4 -> side badge ->
+  full rear -> full front repeat -> front 3/4 hero hold.
+- Zero added text, captions, stickers, handle or watermark. In-car badges/plate
+  remain because they are part of the car, not an overlay.
+- Natural grade preserved: YAVG mean 80.2 (min 67.7, max 105.2).
+
+Copyright-safe treatment:
+- Original AAC track (third-party music/engine audio) REMOVED completely.
+- Replaced with a new original beat synthesized locally from sine/noise tones at
+  109 BPM (~0.55s grid): /tmp/opencode/wedding_analysis/original_beat.wav,
+  generator: /tmp/opencode/wedding_analysis/gen_beat.py. No samples or loops used.
+- No social handle, username, watermark, creator words or voice copied.
+
+Caveat: the visual footage itself came from the supplied file; rights to that
+footage belong to its owner. This edit removes third-party audio and branding
+overlays, but the user should confirm they may publish the underlying footage.
