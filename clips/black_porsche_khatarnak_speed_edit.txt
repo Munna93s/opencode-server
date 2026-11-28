@@ -1,0 +1,37 @@
+EDIT MANIFEST — Khatarnak speed edit (black Porsche)
+Output: clips/black_porsche_khatarnak_speed_edit.mp4
+1080x1920, 30fps, 13.37s, 401 frames
+
+SOURCE
+- /tmp/opencode/uploads/6a7239e7-1bdf-4e8c-bd25-b18b2ecb43e2/17685213_1080_1920_30fps.mp4
+- 1080x1920, 29.97fps, 5.91s, silent, single continuous shot.
+- Subject: black Porsche driving fast on a highway; bright sunny day.
+- No source text, watermark or handle detected. Exact model not claimed.
+
+PLAYBOOK / SKILLS USED
+- V10 Aggressive: triple flash/black-frame opener in the first 0.17s.
+- V11 Beat-synced: 150 BPM grid; cuts land on the beat.
+- V28 Speed-ramp idea: 0.5x slow holds into 1.4x-1.8x fast bursts.
+- V30 Zoom-punch + shake idea, kept subtle so the whole car stays in frame.
+- V33 Flash-cut chain: white flashes between hard cuts.
+- reel-analyzer + on-screen-text-writer: one headline per hero beat.
+
+EDIT DETAILS
+- 18 segments, hard cuts only. No fade/dissolve/whip-pan.
+- Sequence: blackout -> white flash -> slow punch (FULL SEND) -> fast shake ->
+  flash -> clean zoom -> fast shake -> blackout -> slow hero (NO BRAKES) ->
+  flash -> fast release -> zoom -> flash -> fast shake -> zoom -> slow punch
+  (FULL SEND) -> flash -> final slow hold.
+- Speed range: 0.5x to 1.8x. Zoom range: ~1.06x to ~1.15x.
+- Overlays (original words, not copied from any creator): FULL SEND (white),
+  NO BRAKES (red), FULL SEND (white). Heavy bold sans, heavy shadow.
+- Grade: brightness +0.012, contrast x1.06, saturation x1.06. No dark grade.
+- Verified brightness: YAVG mean 120.5; min 11 only during the intentional
+  0.1s blackout, max 244 during white flashes. All car frames bright.
+- Audio: source was silent. Added a fully original 150 BPM synthesized beat
+  (kick/snare/clap/hats/bass/riser, no samples or loops):
+  /tmp/opencode/newreel/original_speed_beat.wav
+  generator: /tmp/opencode/newreel/gen_speed_beat.py
+- No handle, username, watermark or creator branding added.
+
+Caveat: underlying footage belongs to its source owner; confirm publishing rights.
