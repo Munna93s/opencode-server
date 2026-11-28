@@ -8,11 +8,18 @@
 
 GitHub storage kam hai. **Koi bhi video, photo, audio ya clip** (`.mp4`, `.mov`, `.zip`, `.jpg`, `.png`, `.mp3`, `.wav` etc.) repo, release, release asset, GitHub LFS, gist ya kisi bhi GitHub-backed jagah par push/upload mat karein. Ye files hamesha local (`.gitignore` wali jagah) ya `/tmp/opencode` me rakhein. Sirf text manifests (`.txt`, `.md`, `.json`, `.srt`), scripts aur code GitHub par ja sakte hain.
 
-Agar user ko download link chahiye, to GitHub release asset ka istemal **nahi** karein — temporary file host (jaise tmpfiles.org) use karein aur clearly batayein ki link expire hoga. Kabhi bhi "permanent link" ke liye GitHub pe media na daalein.
+Agar user ko download link chahiye, to **hamesha local file server + Cloudflare quick tunnel** se dena. Format exactly aisa hota hai: `https://<name>.trycloudflare.com/<filename>` (example: `https://psychology-radios-genes-academic.trycloudflare.com/black_porsche_clean_pro_v2.mp4`). Clips ke liye setup already chal raha hai:
+
+```bash
+python3 -m http.server 8390 --bind 127.0.0.1 --directory /home/runner/work/opencode-server/opencode-server/clips
+cloudflared tunnel --url http://127.0.0.1:8390 > /tmp/opencode/drift_share_tunnel.log 2>&1 &
+```
+
+Tunnel URL `/tmp/opencode/drift_share_url.txt` me save hota hai; link dene se pehle usse padhein aur `curl -I` se verify karein. GitHub release asset, tmpfiles.org ya koi external file host **kabhi** use mat karein. Quick-tunnel URL restart par badal sakta hai — purana URL hardcode mat karein.
 
 ### English (same rule)
 
-GitHub storage is limited. **Never upload any video, photo, audio or clip** to the repository, a release, a release asset, LFS, a gist, or anywhere GitHub-backed. Keep those files local / in `/tmp/opencode`. Only text manifests (`.txt`, `.md`, `.json`, `.srt`), scripts and code may be pushed. If the user wants a download link, use a temporary host and say it expires — never create a GitHub release asset for media.
+GitHub storage is limited. **Never upload any video, photo, audio or clip** to the repository, a release, a release asset, LFS, a gist, or anywhere GitHub-backed. Keep those files local / in `/tmp/opencode`. Only text manifests (`.txt`, `.md`, `.json`, `.srt`), scripts and code may be pushed. Download links must always be served from a local file server through a Cloudflare quick tunnel, in the form `https://<name>.trycloudflare.com/<filename>`. Reuse the running tunnel on port 8390 (URL in `/tmp/opencode/drift_share_url.txt`) and verify with `curl -I` before sharing. Never use GitHub release assets or external file hosts for links; quick-tunnel URLs can change after a restart, so read the current URL instead of hardcoding it.
 
 ### English (same rule, for reference)
 
