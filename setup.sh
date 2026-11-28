@@ -543,6 +543,20 @@ if [ -d "$COMFYUI_DIR" ]; then
     "$COMFYUI_DIR/venv/bin/python" -m pip install -r "$SCRIPT_DIR/requirements-comfyui.txt" \
       || echo "WARNING: ComfyUI dependency install failed" >&2
   fi
+  # SD 1.5 checkpoint for local image generation (added 2026-11-28, used by the
+  # ai-car-prompts skill). ~4.3 GB, gitignored with the rest of ./ComfyUI/.
+  # Opt in with COMFYUI_DOWNLOAD_MODELS=1 so a normal setup.sh run stays fast;
+  # curl -C - resumes a partial download. CPU-only here: 512x512/20 steps ~3 min.
+  if [ "${COMFYUI_DOWNLOAD_MODELS:-0}" = "1" ]; then
+    CKPT="$COMFYUI_DIR/models/checkpoints/v1-5-pruned-emaonly.safetensors"
+    mkdir -p "$(dirname "$CKPT")"
+    if [ ! -f "$CKPT" ]; then
+      curl -L --fail --retry 5 --retry-delay 3 -C - -o "$CKPT" \
+        "https://huggingface.co/runwayml/stable-diffusion-v1-5/resolve/main/v1-5-pruned-emaonly.safetensors" \
+        || echo "WARNING: SD 1.5 checkpoint download failed" >&2
+    fi
+    echo "    ComfyUI checkpoint ready: v1-5-pruned-emaonly.safetensors (opt-in)"
+  fi
 fi
 
 echo "==> OpenCut editors: classic (working) + rewrite (in development)"

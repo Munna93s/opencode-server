@@ -282,3 +282,8 @@ instagram-growth-os==1.0.1
 # ComfyUI (./ComfyUI, needs a checkpoint) and Open-Sora (./Open-Sora), both local
 # and CPU-only here; ZSky AI is an external free web generator with a watermark.
 # Source/attribution: templates/ai-car-prompts.md.
+# Optional local checkpoint for that skill: SD 1.5 (runwayml/stable-diffusion-v1-5,
+# v1-5-pruned-emaonly.safetensors, ~4.3 GB) downloaded to ComfyUI/models/checkpoints/
+# on 2026-11-28. It is NOT a pip package and stays local (ComfyUI/ is gitignored).
+# setup.sh step [7/8] re-fetches it when COMFYUI_DOWNLOAD_MODELS=1. Free weights,
+# no API key; CPU-only here (512x512, 20 steps ~3 min per image).

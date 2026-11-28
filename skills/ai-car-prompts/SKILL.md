@@ -63,7 +63,7 @@ ZSky AI blog ke automotive prompt examples ka local, credited catalog. Prompt-on
 
 ## Generator routing
 - **Free, quickest:** paste any prompt into `https://zsky.ai/create`. Free tier = unlimited HD, small "MADE WITH / zsky.ai" watermark plate.
-- **Local, no watermark:** use `comfyui` skill. Needs a checkpoint in `ComfyUI/models/checkpoints/` (none shipped by setup.sh) and is CPU-only here — slow. Good for a few stills.
+- **Local, no watermark:** use `comfyui` skill. SD 1.5 checkpoint (`COMFYUI_DOWNLOAD_MODELS=1 bash setup.sh`) is installed at `ComfyUI/models/checkpoints/v1-5-pruned-emaonly.safetensors`; CPU-only ~3 min per 512px image. Good for a few stills; fine mechanical detail needs a stronger model.
 - **Video from a still:** `opensora` skill (local, CPU-only, model weights also need download). For editing existing car footage instead, use `car-reel-style`.
 - **Posting pack:** `caption-and-hashtags`, `cover-thumbnail-brief`, `viral-hook-writer`.
 

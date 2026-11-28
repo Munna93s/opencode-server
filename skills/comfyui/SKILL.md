@@ -21,8 +21,13 @@ host. Expect slow generations and use small workflows/resolutions.
 - Models: `./ComfyUI/models/` (`checkpoints`, `loras`, `vae`, `controlnet`, …)
 - Inputs/outputs: `./ComfyUI/input/`, `./ComfyUI/output/`
 
-No model weights are downloaded by `setup.sh`. Place `.safetensors` files in the
-matching `models/` subfolder before running a workflow.
+By default `setup.sh` downloads no model weights. Place `.safetensors` files in the
+matching `models/` subfolder before running a workflow. One optional checkpoint is
+supported: `COMFYUI_DOWNLOAD_MODELS=1 bash setup.sh` fetches SD 1.5
+(`v1-5-pruned-emaonly.safetensors`, ~4.3 GB, free weights from
+`runwayml/stable-diffusion-v1-5`) into `models/checkpoints/`. It stays local —
+`ComfyUI/` is gitignored. Verified 2026-11-28 for the `ai-car-prompts` skill:
+512x512, 20 steps, euler/normal, CPU-only ≈ 3 min per image (4 vCPU, 15 GB RAM).
 
 ## Verify / diagnose
 
