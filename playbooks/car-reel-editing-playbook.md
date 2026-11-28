@@ -1216,3 +1216,304 @@ User ne 2 files diye: (1) reference reel (savefrom, Bloody Mary / Porsche AI dri
 YAVG ~58 (logo section 22-30). Effort: LOW.
 
 **Audio note:** is reel me voiceover nahi — copyright-safe remix/own music use karo, apni car ke shots usi 7s "silent logo beat" par cut karo.
+
+---
+
+# ═══════════════════════════════════════════════
+# BATCH 9 — 9 NAYE REELS (28 Nov 2026)
+# ═══════════════════════════════════════════════
+
+*User request: "in video se kal ki tarah skills, template, style, effect, transition, cut — sab kuch playbook me rakho. Sirf handle name, watermark mat rakho." Isliye **kisi bhi handle ka naam playbook me nahi likha gaya**, aur burned-in watermarks (ek reel me chhota center/distinct mark, ek me har-frame repeating mark) **sirf "present" ke taur par note kiye gaye — unhe copy/replicate nahi kiya**.*
+*Verified with: 2fps contact sheets (vision), scene-score detection, per-frame YAVG, 0.1s RMS audio peaks, OCR, full-res watermark crops. 8/9 sheets vision se directly dekhe gaye.*
+
+## SOURCE INDEX (technical)
+
+| # | File (short) | Canvas | FPS | Duration | YAVG (min–max) | Core subject |
+|---|---|---|---|---|---|---|
+| V23 | `AQP3lF0-…Kx7Nd8tRcSg…mp4` | 720x1280 (9:16) | 30 | 13.00s | 100.0 (33–206) | Black BMW M sedan, glass-building street |
+| V24 | `AQNm9CxAp-…GTihby1DS…mp4` | **720x720 (1:1)** | 30 | 13.58s | 120.5 (16–233) | Grey M-car, garage → wet night street |
+| V25 | `AQOWOfhg-…jYO7URyiu…mp4` | 720x1280 (9:16) | 30 | 13.88s | 62.1 (29–218) | Dark-blue M4, low-light detail showcase |
+| V26 | `AQPP-hPS8-…yiWsinSgv…mp4` | 720x1280 (9:16) | 24 | 10.12s | 85.9 (55–108) | **AI/CGI panther → BMW morph**, snow road |
+| V27 | `AQPbBrOe-…is0y1ODnR…mp4` | 720x1280 (9:16) | 30 | 12.84s | 87.7 (35–178) | Car-meet variety blitz (8+ colors) |
+| V28 | `AQOta-rSU-…zJifAuW2c…mp4` | 720x1280 (9:16) | 30 | 10.33s | 121.7 (72–180) | White/blue/bronze M4s, fake-speed blur |
+| V29 | `AQPIteX-X-…qK-W6b87FG…mp4` | 720x1280 (9:16) | 30 | 15.21s | 78.4 (48–102) | Koenigsegg auto-show showcase |
+| V30 | `AQMohIz-6-…zSRpJG3yr…mp4` | 720x1280 (9:16) | 30 | 9.92s | 99.0 (16–162) | Red BMW, black-flash pause + speed ramp |
+| V31 | `savefromins.com When Dev forget their Budget…mp4` | 1080x1920 (9:16) | 30 | 34.13s | 68.9 (42–90) | Dev-budget meme loop: car chaos + controller |
+
+
+## VIDEO 23 — Low-Angle Street Beast Walkaround
+**Technical:** 720x1280, 30fps, 13.00s, H.264 3.3 Mbps, AAC stereo. YAVG 100 (33–206) = bright day + dark moving passes.
+**Watermark:** chhota white mark kuch frames par (bottom area) — **name omitted, copy nahi kiya**.
+
+### Hook (0–1.9s)
+- Ultra-low side/underbody shot of black BMW, sky reflected on glossy paint, person's phone shadow on asphalt.
+- Rear 3/4 → tail lights → moving-away pass, all low angle. Text nahi — **low angle + reflection + moving car** hook hai.
+
+### Beat structure (scene scores ≥0.3)
+`1.90 (0.33) · 2.47 (1.00 FLASH) · 3.10 (0.65) · 4.93 (1.00 FLASH) · 5.57 (0.55) · 7.43 (0.81) · 9.83 (0.48) · 12.30 (0.68)`
+1. 0–2.5s: standing rear/underbody shots, plate + quad exhaust, glass building reflection.
+2. 2.5–5s: front approach → grille ECU → heavy blur pass → **flash at 2.47**, second hit at 4.93.
+3. 5–9.8s: rear LED bar, plate close-up, low rear-3/4, sun glare on right flank.
+4. 9.8–13s: front approach again → photographer shadow on road → spinning-wheel ECU → head-on M bumper.
+
+### Technique (SAVE)
+- **Underbody/rocker low shot** — car ko "beast" banane ka easiest frame.
+- **Reflections as content:** glass tower car ke trunk/side me — background ko texture banao.
+- **Motion blur as transition:** moving-away pass blur hi cut ka kaam karta hai.
+- **2 flashes (2.47 / 4.93)** — full-score hits, baaki cuts soft.
+- RMS peaks 2.49 / 3.83 / 6.29 / 8.76 / 12.47 ≈ beat-aligned; music-only (speech nahi).
+- **No added text** — plate (in-scene) hi identity deta hai.
+
+**Effort:** LOW–MEDIUM. | **Reuse:** apni car ko 4–5 low angles se shoot karo, glass/tower reflection pakdo, 2 white flashes 2s aur 5s ke aas-paas.
+
+---
+
+## VIDEO 24 — Garage-to-Night Flash Edit (SQUARE) 🔄
+**Technical:** **720x720 (1:1)**, 30fps, 13.58s, 2.3 Mbps. YAVG 120.5 (16–233) = dark base + blown-out flashes. **23 cuts / 13.6s (~0.6s each)** — is batch ka sabse cut-heavy reel.
+
+### Hook (0–1s)
+- Grey M5 rear in concrete garage, red L-taillights, plate "NOT CS" (in-scene vanity plate — copy nahi karna).
+- 0.47 → 1.07 → 1.73 → 2.43: rear → hood/grille → bronze wheel + blue caliper → rear 3/4. Rapid identity chain.
+
+### Beat structure
+- `0–4.5s` garage: rear → grille → wheel → interior dash → rear → rear-3/4 → rear (plate).
+- **~4.5–5.3s:** image dark + **halftone/dot-matrix overlay** + small inset photo of the car = graphic interlude (cluster of scores 4.47, 4.70, 4.90, 5.03, 5.27).
+- `5.9–13.5s`: wet night exterior, brick wall, yellow angel-eye headlights, red taillights; cuts 5.9, 6.67, 7.4, 8.1, **8.77 (1.0)**, **9.47 (1.0)**, 10.13, **10.80 (1.0)**, **11.47 (1.0)**, **12.23 (1.0)** = flash cluster finale.
+
+### Technique (SAVE KARNE LAYAK)
+- **Two-location arc:** garage (identity/details) → night street (mood) — ek hi reel me do "chapters", text ke bina.
+- **Halftone + inset interlude** = 0.8s ka graphic beat — kal ke V17 (1-frame halftone) se longer version.
+- **Flash cluster ending:** aakhri 5s me 4 full-score flashes (~0.7s interval) — 144 BPM feel (RMS candidates 86/117/144).
+- **Square 1:1** feed post ke liye, center-weighted composition.
+- High contrast: YAVG 16 (dark) → 233 (flash) = flash ko dramatic banata hai.
+
+**Effort:** MEDIUM. | **Reuse:** 1:1 me pehle 4s garage details, 1s halftone+inset, phir night shots + 4 flashes last 5s me.
+
+---
+
+## VIDEO 25 — Flash-Open Detail Showcase (Dark Blue M4)
+**Technical:** 720x1280, 30fps, 13.88s, 1.5 Mbps. YAVG 62.1 (29–218) = low-key base + bright LEDs/flash.
+**Watermark:** har frame par repeating burned-in mark — **naam intentionally omit, design copy nahi kiya**.
+
+### Hook — TRIPLE FLASH OPEN (NAYA PATTERN)
+- Scene scores: **0.63 (1.00) · 1.40 (1.00) · 2.00 (1.00)** = pehle 2s me 3 white flashes.
+- Iske baad 4.83 (1.00) = 4th flash. Ye V16 ke "3 flashes in first 2s" jaisa hai, lekin yahan har flash ke saath naya angle aata hai.
+
+### Beat structure
+`0.63 · 1.40 · 2.00 · 3.30 · 4.83 (flash) · 5.13 · 6.70 · 9.53 · 10.20 · 12.07 · 12.93`
+- Front 3/4 → wheel + red caliper → wheel → rear orange L-lights → headlight ECU.
+- Middle: fender → whip-blur wheel → hood bulge + roundel → diffuser/exhaust → head-on grille.
+- End: headlight → front 3/4 → cream interior console + red start button + M badge → carbon trim + M logo → rear → front 3/4.
+
+### Technique (SAVE KARNE LAYAK)
+- **Detail chain:** `wheel/caliper → headlight → hood badge → diffuser → interior badge` — har 1–2s me ek "proof of performance".
+- **Whip-blur wheel shots** (2 alag frames) = speed signal bina car chalaye.
+- **Interior = premium proof:** cream leather + glowing cluster + M badge — exterior ke baad interior dikhana retention badhata hai.
+- Low-key grade (62) + white LED/DRL = contrast anchors.
+- **Koi added text nahi** — sirf car ke apne badges.
+
+**Effort:** MEDIUM. | **Reuse:** 12–14s me 3-flash opener → 8–10 detail angles → interior close → clean end; handle/watermark mat lagao.
+
+---
+
+## VIDEO 26 — Smoke Morph Reveal (AI panther → BMW) 🐆🚗
+**Technical:** 720x1280, 24fps, 10.12s, 2.1 Mbps. YAVG 85.9 (55–108). **Koi scene cut ≥0.3 nahi** — poora 10s ek continuous morph. Koi text/watermark nahi.
+
+### Beat structure (continuous, 0.5s tiles se)
+1. `0–2s` black panther snowy mountain road par camera ki taraf lunges — glowing cyan eyes, black smoke trail, low front angle.
+2. `2–4.5s` panther smoke me dissolve hota hai (tiles 5–8); usi smoke ke andar car ka silhouette banne lagta hai.
+3. `4.5–7.5s` black BMW poori tarah reveal, snow road par aati hai, smoke ab exhaust trail ban gaya.
+4. `7.5–10s` **cyan headlights on** — panther ki cyan aankhen ab car ki headlights me "resolve" hoti hain; last frame bumper-level close-up.
+
+### Technique (SAVE KARNE LAYAK)
+- **Smoke veil transition:** object A ko smoke se chhupa kar usi smoke se object B nikaalna — hard cut/dissolve se zyada yaadgar.
+- **Color callback:** eyes (cyan) → headlights (cyan) — dono alag cheezon ko ek color se jodna = "visual rhyme".
+- **Low front-facing angle throughout** — subject hamesha lens ki taraf aata hai (approach energy).
+- **AI/CGI source** possible: 24fps + smooth morph + impossible subject. Real footage ho to motion-blur + smoke VFX se approximate karo.
+- Scene detection kuch na dena = **continuous transform**, cut-list se nahi — contact sheets se hi verify karo (kal ke V7/V9 wala lesson).
+
+**Effort:** MEDIUM–HIGH (AI generation ya VFX). | **Reuse:** apni car ke liye koi "identity object" (logo/toy/mascot) → smoke/dust veil → car reveal → usi object ka color car ki light me repeat.
+
+---
+
+## VIDEO 27 — Car-Meet Variety Blitz (8+ colors)
+**Technical:** 720x1280, 30fps, 12.84s, 2.9 Mbps. YAVG 87.7 (35–178). Koi watermark nahi, koi added text nahi.
+
+### Hook
+- Pehle 1s me orange → neon green → green+white whip-blur → white (blue/red stripe) → purple — **colors hi hook hain**, koi hero car nahi.
+- Scene scores: 2.50, 3.67, 4.97, 5.57, **6.03 (1.00)**, 6.47, 6.83, 7.13, 7.47, 8.03, 8.50, 8.90, 9.27, **9.80 (1.00)**, 10.43, 11.03 = ~16 cuts, 2 flashes.
+
+### Beat structure
+1. `0–2.5s` street cars: orange, lime, white, purple (vanity plates "Competition"/"ZBS" in-scene).
+2. `2.5–5s` red E30 + illuminated plinth, purple outdoor, black sedan near trailer, green.
+3. `5–8s` interiors: bucket seats with red belts → Alcantara macro → yellow 911 alley → teal M4 → purple+blue pair.
+4. `8–12.8s` garage: white race car (sponsor decals), silver "46 GTR", red M4, wide silver coupe.
+
+### Technique (SAVE KARNE LAYAK)
+- **Variety blitz 2.0** (kal V15 se milta-julta): har 0.5–1s par alag color + alag location + alag angle.
+- **Exterior ↔ interior ↔ detail** mix — sirf exteriors na dikhao, seats/stitching/dash bhi "content" hain.
+- **One whip-pan** (~1s, green+white cars) enough — baaki sab steady shots.
+- In-scene decals/plates (event branding) scene ka hissa — text overlay ki tarah copy mat karo.
+
+**Effort:** MEDIUM (footage collection, 15–20 clips). | **Reuse:** car meet se 15+ clips ikatthe karo, color-order me arrange karo, 2 flashes (6s/9.8s), interiors zaroor daalo.
+
+---
+
+## VIDEO 28 — Static Car + Fake-Speed Blur Bands
+**Technical:** 720x1280, 30fps, 10.33s, 3.1 Mbps. YAVG 121.7 (72–180) = bright lot. Cuts sirf 1.67, 2.47, 6.0, 7.8, 8.37 par; baaki **camera movement / in-shot angle change**.
+
+### Hook
+- White M4 with big wing, low front 3/4 — immediately dark-blue M4 headlights. 3 alag cars (white / dark blue / matte bronze + gold wheels) = "color contrast" hook.
+
+### Beat structure
+- `0–2.5s` white → dark blue front (garage doors, red wall boxes) → grille ECU.
+- `2.5–6s` black rear with wing → blue side-vent whip blur → blue front → **horizontal blur bands behind static car** (speed illusion) → bronze side-rear pan.
+- `6–10.3s` blue rear 3/4 → blue front with bands → distant car → rear close (plates in-scene) → heavy-blur blue front → bronze rear wheel close → repeat pattern.
+
+### Technique (SAVE KARNE LAYAK)
+- **Fake speed:** car khadi hai, background ko horizontal motion-blur streaks do — "speed" bina driving footage ke. (Kal ke V13 speedramp ka low-effort cousin.)
+- **Still ↔ blur ↔ still** pattern = micro energy waves bina cut badhaye.
+- **Same car, 3 liveries** (white / blue / bronze) = variety bina location change ke.
+- Low angle har shot; plates small in-scene; **koi text overlay, koi watermark nahi**.
+
+**Effort:** LOW. | **Reuse:** static car shots le lo, background par horizontal blur overlay do, 2–3 color variants ke shots mix karo, 5 hi hard cuts rakho.
+
+---
+
+## VIDEO 29 — Auto-Show Hypercar Showcase (Koenigsegg)
+**Technical:** 720x1280, 30fps, 15.21s, 2.0 Mbps. YAVG 78.4 (48–102). **Cuts sirf 11.57 / 12.03 / 13.87** — pehle 11.5s ek hi continuous camera walk/showcase.
+
+### Hook
+- White hypercar front 3/4 on raised plinth, exhibition hall spotlights — instant "exotic" signal. Text nahi.
+
+### Beat structure
+- `0–3.5s` white car: front 3/4 → rear 3/4 → rear → side → wide hall shot with red cars.
+- `3.5–5s` **diagonal whip-blur frame** = single transition bridge.
+- `5–9.5s` white side/mirror/stripe details → red car side profiles (crowd behind) → white rear.
+- `9.5–15.2s` red rear/side close → **11.57 / 12.03 cuts** → branded black pillar with in-scene logo → red stripe hood → white wheel → **whip-pan at end (14.5–15.2)**.
+
+### Technique (SAVE KARNE LAYAK)
+- **Continuous showcase:** 15s me 3 cuts — "one-take walk" feel. Gimbal/slow walk se ghoomte hue details — editing kam, camera movement zyada.
+- **Whip-pan = transition** (2 jagah): blur frame hi "cut" ka kaam karta hai; cross-dissolve nahi.
+- **Crowd + plinth + spotlights** = exhibition depth bina VFX ke.
+- In-scene brand pillar logo — environmental branding, **watermark nahi, copy nahi karna**.
+
+**Effort:** LOW–MEDIUM. | **Reuse:** auto show / showroom ho to 12–15s continuous walk, 1–2 whip-pan, details + wide mix, text mat daalo.
+
+---
+
+## VIDEO 30 — Black-Flash Pause + Speed-Ramp Outro (Red BMW)
+**Technical:** 720x1280, 30fps, 9.92s, 3.0 Mbps. YAVG 99 (16–162). Koi watermark/text nahi.
+
+### Hook
+- Red BMW low front 3/4, plate 664VC02 (in-scene), trees + overcast sky. Pehle 1s me front → front blur → body panel macro.
+
+### Beat structure
+- `0–3.9s` front/rear angles + plate identity; **3.93 cut (0.66)**.
+- `~4s` **radial/spin blur** — rotated rear shot = transition into second half.
+- `5.73` cut → plate close-up → **two solid BLACK frames (~5.7–6.1s)** = "pause beat" (negative space, koi logo card nahi).
+- `6.53 (1.00 flash)` → front approach → `7.83 (0.73)` → wheel + headlight ECU → `8.50` → low front → **speed-ramp outro 7.5–9.9s**: heavy directional blur har shot par.
+
+### Technique (SAVE KARNE LAYAK)
+- **Black-frame pause (NEW):** 1–2 pure black frames mid-reel = "breath", lekin kal ke V4 logo-interlude se alag — yahan koi branding nahi, sirf negative space. 2s ka logo card nahi, 0.1s ka blackout.
+- **Radial spin blur** between rear-block and front-block = camera rotation se transition.
+- **Speed-ramp outro:** aakhri 2.5s me har shot blur — ending "fast" me, clean hero shot par nahi.
+- Plate close-up ek baar (tile 11) = identity anchor, phir blur chaos.
+
+**Effort:** MEDIUM. | **Reuse:** pehle 5s clean angles → 2 black frames → flash → aakhri 2–3s speed-ramp blur. End clean mat karo.
+
+---
+
+## VIDEO 31 — Meme Loop: "When Developers forget their Budget" 😎💸
+**Technical:** 1080x1920 (9:16), 30fps, **34.13s** (batch ki sabse lambi), 4.3 Mbps. YAVG 68.9 (42–90). On-screen text = **title card** (reel ka content, handle/watermark nahi) — "When Developers forget their Budget!" + emojis (🔥✨ / 😎 / 💸 alag repeats me).
+
+### Format — 3-BEAT LOOP
+`TITLE CARD (~2.5s) → CAR CHAOS (~2.5s) → PURPLE CONTROLLER STAGE (~2.5s)` — ye loop 6–7 baar repeat. Scene scores sirf 19.8 / 27.67 par (baaki sab near-identical repeats), matlab edit **0.5s grid par hard cuts** se bana hai, continuity se nahi.
+
+### Beat structure (loops)
+1. **Title card ×5 tiles** — white sans-serif text, top-left, black bg, lightning streaks. Har loop me yahi card (emojis badalte hain).
+2. **Car footage:** silver sedan snow road par → side drift → rear + black SUV → BMW headlights → dark car night snow → crash (car ulti) → **white/orange explosion flash** → fire/smoke.
+3. **Controller stage ×5 tiles** — brown game controller, purple-lit shelf, toy cars — static "budget" prop. Har car segment ke baad yahi shot = punchline anchor.
+4. Last loop: split composition (car upar / controller neeche) + explosion climax → controller par end.
+
+### Technique (SAVE KARNE LAYAK)
+- **Title card as recurring hook** — har 7.5s me dobara anchor; naye viewers kisi bhi point se dekhein to premise samajh aa jaye.
+- **3-beat loop = pattern creation** — viewers ko agla beat predict hota hai, phir usi pattern ka break (crash/explosion) payoff deta hai.
+- **Static prop as punchline** (controller) — car chaos ke baad ek hi sasti cheez = joke ka visual.
+- **Emoji variation** (🔥✨→😎→💸) — same card ko fresh dikhane ka zero-effort trick.
+- Hard cuts only; 1 near-blank fade tile ~headlights se pehle; in-camera motion blur driving shots par.
+
+**Effort:** LOW–MEDIUM (meme footage + loop editing). | **Reuse:** apni niche me "setup → chaos → cheap/ordinary prop" ka 3-beat loop banao; title card har 2–3 loop me repeat karo; text tumhara apna ho, kisi ka handle nahi.
+
+---
+
+# CROSS-VIDEO PATTERNS — BATCH 9 (naye numbered rules 32–42)
+
+### 32. Flash-open ke DO versions
+- V25: 3 flashes in 2s, har flash par naya angle (fast identity build).
+- V24: flash ke saath *graphic interlude* (halftone + inset), phir last 5s me 4 flashes.
+- Rule: opener flash = attention; ending flash cluster = climax. Dono alag kaam.
+
+### 33. Black-frame pause = negative-space beat (V30)
+- 1–2 pure black frames (~0.1s) mid-reel. Kal ke V4 "7s logo interlude" ka chhota, clean, **brand-free** version.
+
+### 34. Fake-speed blur bands (V28)
+- Static car + horizontal blur background = speed illusion. 60fps/speedramp ka cheap alternative.
+
+### 35. Smoke/dust veil morph (V26)
+- Transition khud effect hai: object A → smoke → object B. Color-callback (cyan eyes → cyan headlights) se "rhyme" banao.
+
+### 36. Whip-pan = 2-in-1 tool (V26, V27, V29, V30)
+- 1 blur frame = speed signal + transition. Cross-dissolve ki zarurat nahi. 4/9 reels me mila.
+
+### 37. Scene detection continuous edits par fail (V26, V29, V31)
+- Cut score ~0 → mat samjho "no edit". Contact sheets + beat grid se pacing nikaalo (kal ke V7/V9 lesson confirm).
+
+### 38. Detail chain = premium proof (V23, V25, V27, V29)
+- `wheel/caliper → badge → light → interior logo` — 4 detail shots har 10–14s reel me. Camera low, text zero.
+
+### 39. Text policy is batch me strong
+- 6/9 reels me **added text bilkul nahi**; V31 me sirf apna title card; V24/V27 me sirf in-scene plates/decals.
+- Handle/watermark: V23 (chhota mark), V25 (har-frame mark) — **donon detect kiye, kahin likhe/copy nahi**.
+
+### 40. Cut-density spectrum (measured)
+| Slowest → fastest | Reel | Cuts |
+|---|---|---|
+| Continuous morph | V26 | 0 / 10s |
+| One-take showroom | V29 | 3 / 15s |
+| Fake-speed lot | V28 | 5 / 10s |
+| Low-angle street | V23 | 8 / 13s |
+| Variety blitz | V27 | ~16 / 13s |
+| Flash-open detail | V25 | ~11 / 14s (3 flashes first 2s) |
+| Square garage-night | V24 | **23 / 13.6s** |
+| Meme loop | V31 | 0.5s grid / 34s |
+
+### 41. Canvas ab 3 tarah
+- 9:16 720p (V23, V25–V30), 9:16 1080p (V31), **1:1 square (V24)**. Feed ke liye square, reels ke liye portrait.
+
+### 42. Music-only reels me RMS hi beat source
+- Speech nahi mila (kisi reel me transcript nahi) — RMS peaks + 0.5–0.7s cut grid hi beat-sync proof hai. BPM candidates: V24 ~144, V28 ~144, V31 ~108–129.
+
+---
+
+## QUICK REFERENCE — BATCH 9 ADDITIONS
+
+**🏙️ Low-angle street →** V23: 13s, 8 cuts, 2 flashes (2.5s/4.9s), glass reflections, underbody opener.
+
+**⬜ Square garage→night →** V24: 1:1, 0.6s cuts, halftone+inset interlude, 4-flash finale.
+
+**⚡ Triple flash-open →** V25: 3 flashes first 2s → dark-blue detail chain → interior M badge. 62 YAVG.
+
+**🐆 Smoke morph →** V26: panther→car, cyan eyes→cyan headlights, zero cuts, continuous low-angle.
+
+**🎨 Car-meet blitz →** V27: 8+ colors, 16 cuts, 2 flashes, exteriors+interiors+decals.
+
+**💨 Fake speed →** V28: static car + horizontal blur bands, 5 cuts only, 3 liveries.
+
+**🏛️ Auto-show walk →** V29: 15s, 3 cuts, 2 whip-pans, plinth+crowd+spotlights.
+
+**⬛ Black pause + ramp →** V30: 2 black frames mid, radial spin, speed-ramp outro last 2.5s.
+
+**💸 Meme loop →** V31: 34s, title→chaos→controller loop ×6, crash+explosion payoff, emoji variants.
+
+**Handle/watermark rule (user, 28 Nov):** koi bhi handle name playbook me nahi; watermarks sirf "detect" note, never replicated. Apni identity editing pattern se banao (flash grid, color order, detail chain), kisi ke mark se nahi.
