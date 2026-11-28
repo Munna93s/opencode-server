@@ -349,6 +349,11 @@ fi
 # Prompt-only skill — no new pip/npm/apt packages; restored by the generic cp above.
 # Source analysis: playbooks/car-reel-editing-playbook.md (VIDEO 32).
 echo "    car-reel-style ready: skills/car-reel-style + templates/car-reel-clean-showcase.md (no new packages)"
+# Automotive skills (skilldb.dev automotive-skills pack; installed 2026-11-28):
+# 10 prompt-only SKILL.md folders vendored into ./skills. No new pip/npm/apt
+# packages; restored to ~/.config/opencode/skill by the generic cp above.
+# Source/attribution: templates/skilldb-automotive-skills.md.
+echo "    automotive skills ready: 10 skills (no new packages)"
 # Marketing skills for AI agents (coreyhaines31/marketingskills, MIT; installed
 # 2026-11-28): 53 SKILL.md folders vendored into ./skills. Their instructions
 # cross-reference repo-level `tools/` and `scripts/` docs, so restore those

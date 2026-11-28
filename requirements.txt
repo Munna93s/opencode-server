@@ -265,3 +265,12 @@ instagram-growth-os==1.0.1
 # integrations (Ahrefs, Semrush, AIsa, etc.) need their own API keys and may be
 # paid; the core skills work without them. setup.sh restores these to
 # ~/.config/opencode/{skill,tools,scripts}.
+
+# --- Automotive skills for AI agents (installed 2026-11-28) ---
+# skilldb.dev "automotive-skills" pack: 10 SKILL.md folders vendored into skills/
+# (car audio, buying/selling, detailing, mechanics, modification, classic
+# restoration, EV tech, motorcycle riding, motorsport, off-road driving).
+# NO new pip/npm/apt package: they are prompt-only Markdown and are restored to
+# ~/.config/opencode/skill by setup.sh step [5/8]. Content was read from the
+# public skill pages; no SkillDB API key or CLI install is required.
+# Source/attribution: templates/skilldb-automotive-skills.md.
