@@ -308,6 +308,9 @@ if [ -d "$SCRIPT_DIR/config" ]; then
   # Kilo Code free gateway models (kilo/*) are declared in config/opencode.json.
   # Opt-in only via /model — the default stays opencode/big-pickle. No API key
   # is needed; free gateways may log prompts, so avoid confidential data.
+  # byNara router (bynara/*) is also declared there as a PAID, opt-in provider.
+  # Set BYNARA_API_KEY in ~/.config/opencode/.env.local first; never commit it.
+  # Helper: bash scripts/set-bynara-key.sh (hidden interactive prompt).
 fi
 
 if ! command -v pipx >/dev/null 2>&1; then
