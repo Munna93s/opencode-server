@@ -12,24 +12,6 @@
   kept here as the backup. With a token that has `workflows` permission, copy
   it to `.github/workflows/server.yml` and push.
 
-## byNara router (optional, paid)
-
-`bynara/gpt-5.6-luna` and `bynara/gpt-6-luna` are declared in `opencode.json`
-as an OpenAI-compatible custom provider pointing at `https://router.bynara.id/v1`.
-It is opt-in via `/model`; the default stays `opencode/big-pickle`.
-
-Set the key locally (never in the repository):
-
-```bash
-bash scripts/set-bynara-key.sh     # hidden prompt, writes ~/.config/opencode/.env.local (0600)
-opencode service restart           # only needed to load a newly added env var
-opencode models | grep bynara      # confirm the provider is visible
-```
-
-The script reads the key with `read -rs`, so it is not echoed or stored in
-shell history. `BYNARA_API_KEY` can also be supplied as a GitHub Secret and
-exported to the server process the same way as the keys below.
-
 ## Required GitHub Secrets (repo Settings → Secrets and variables → Actions)
 
 - `GEMINI_API_KEY` — Google Gemini API key.

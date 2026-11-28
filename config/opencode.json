@@ -110,33 +110,6 @@
           }
         }
       }
-    },
-    "bynara": {
-      "name": "byNara router — paid, opt-in via /model (needs BYNARA_API_KEY)",
-      "env": ["BYNARA_API_KEY"],
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "baseURL": "https://router.bynara.id/v1",
-        "apiKey": "{env:BYNARA_API_KEY}"
-      },
-      "models": {
-        "gpt-5.6-luna": {
-          "name": "GPT 5.6 Luna — 1M context, text+image (byNara, paid)",
-          "capabilities": {
-            "tools": true,
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
-        },
-        "gpt-6-luna": {
-          "name": "GPT 6 Luna — 1M context, text+image (byNara, paid)",
-          "capabilities": {
-            "tools": true,
-            "input": ["text", "image"],
-            "output": ["text"]
-          }
-        }
-      }
     }
   }
 }
