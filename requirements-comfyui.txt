@@ -42,6 +42,7 @@ httpcore2==2.16.2
 httpx2==2.16.2
 huggingface_hub==2.4.0
 idna==3.20
+insightface==2.1
 Jinja2==3.1.6
 kornia==0.9.2
 kornia_rs==0.2.0
@@ -53,6 +54,8 @@ mpmath==1.3.0
 multidict==7.2.1
 networkx==3.7
 numpy==2.5.5
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
 nvidia-cublas==13.4.1.3
 nvidia-cuda-cccl==13.3.5.0.6
 nvidia-cuda-cupti==13.2.86

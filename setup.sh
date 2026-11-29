@@ -573,6 +573,13 @@ if [ -d "$COMFYUI_DIR" ]; then
     fi
     echo "    ComfyUI checkpoint ready: v1-5-pruned-emaonly.safetensors (opt-in)"
   fi
+  # Face-consistency stack (InstantID + ControlNet + IP-Adapter), added
+  # 2026-11-29. ~16 GB of models, all local under ./ComfyUI/ (gitignored).
+  # Opt in with COMFYUI_DOWNLOAD_FACE_MODELS=1; curl -C - resumes downloads.
+  if [ "${COMFYUI_DOWNLOAD_FACE_MODELS:-0}" = "1" ]; then
+    bash "$SCRIPT_DIR/scripts/comfyui_face_setup.sh" \
+      || echo "WARNING: ComfyUI face model setup failed" >&2
+  fi
 fi
 
 echo "==> OpenCut editors: classic (working) + rewrite (in development)"

@@ -29,6 +29,46 @@ supported: `COMFYUI_DOWNLOAD_MODELS=1 bash setup.sh` fetches SD 1.5
 `ComfyUI/` is gitignored. Verified 2026-11-28 for the `ai-car-prompts` skill:
 512x512, 20 steps, euler/normal, CPU-only ≈ 3 min per image (4 vCPU, 15 GB RAM).
 
+## Face consistency + outfit (InstantID / ControlNet / IP-Adapter)
+
+Installed 2026-11-29 for "same face, new image / new outfit" work. Opt-in mirror:
+
+```bash
+COMFYUI_DOWNLOAD_FACE_MODELS=1 bash setup.sh
+# or re-run just the downloader (safe: skips complete files, resumes partials):
+bash scripts/comfyui_face_setup.sh
+```
+
+Custom nodes: `ComfyUI/custom_nodes/ComfyUI_InstantID` (cubiq) and
+`ComfyUI/custom_nodes/ComfyUI_IPAdapter_plus` (cubiq). ControlNet nodes are core.
+Deps in the isolated venv: `insightface`, `onnxruntime`, `opencv-python-headless`.
+
+Local models (all gitignored under `ComfyUI/models/`):
+
+| File | Folder | Purpose |
+|---|---|---|
+| `sd_xl_base_1.0.safetensors` | `checkpoints/` | SDXL base — InstantID is SDXL-only |
+| `ip-adapter.bin` | `instantid/` | InstantID identity adapter |
+| `diffusion_pytorch_model.safetensors` | `controlnet/instantid/` | InstantID controlnet |
+| `antelopev2/*.onnx` | `insightface/models/` | Face embeddings (not `buffalo_l`) |
+| `CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors` | `clip_vision/` | IP-Adapter image encoder |
+| `ip-adapter-plus_sdxl_vit-h.safetensors` | `ipadapter/` | Outfit/style reference for SDXL |
+| `ip-adapter_sdxl_vit-h.safetensors` | `ipadapter/` | Weaker SDXL IP-Adapter |
+| `control_v11p_sd15_openpose.pth` | `controlnet/` | Pose control for SD1.5 |
+| `ip-adapter_sd15.safetensors`, `ip-adapter-faceid-plusv2_sd15.bin` (+ LoRA) | `ipadapter/`, `loras/` | SD1.5 FaceID fallback faces |
+
+Ready-to-open workflows are in `ComfyUI/user/default/workflows/`:
+- `InstantID_basic.json` — one reference face → new portrait.
+- `InstantID_posed.json` — face reference + separate pose reference.
+- `InstantID_IPAdapter.json` — face reference + outfit/style reference (the
+  "new dress on my model" workflow). Load it in the UI, replace both `LoadImage`
+  nodes with the user's face photo and dress reference, set CFG ~4.5 and
+  resolution ~1016x1016 (InstantID dislikes exact 1024), then Run.
+
+Consent: only use faces the user is allowed to edit. All generated media stays
+local (`ComfyUI/output/`); never push it to GitHub. CPU VM: SDXL 1016x1016/30
+steps is much slower than SD1.5 — test at 512x512/10 steps first.
+
 ## Verify / diagnose
 
 ```bash
