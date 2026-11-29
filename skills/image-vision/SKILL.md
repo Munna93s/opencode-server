@@ -55,9 +55,16 @@ automatically. Run it manually in the background if it is not listening.
 
 Chat attachments are handed straight to the active model. If that model is
 text-only, the harness replies `Cannot read image (this model does not support
-image input)` and usually **no local file is kept** — so there is nothing to read
-afterwards. Setup.sh installs complementary helpers for this case:
+image input)`. **The image is not lost**: OpenCode still keeps it as an inline
+base64 part under `files` in the session message history (API:
+`/api/session/<id>/message`). Setup.sh installs a permanent bridge:
 
+- `image-attach` (`scripts/extract-session-images.py`, symlink in
+  `~/.local/bin`): pulls inline image parts out of any session into
+  `~/image-inbox/attachment_<sha12>.jpg`. Use `--session <id>` or `--all`.
+- `scripts/image-attachment-watch.sh`: background watcher that runs
+  `image-attach --all` every 15s. Combined with `auto-vision-watch.sh`, each
+  image is described into `~/image-inbox/LAST_SEEN.md` automatically.
 - `see` (symlink at `~/.local/bin/see`, script `see.sh`): prints a description of
   a given image path, or of the newest image found in `~/image-inbox`,
   `/tmp/opencode/inbox`, `~/Downloads` or `~/Pictures` (which includes the
@@ -69,10 +76,12 @@ afterwards. Setup.sh installs complementary helpers for this case:
 Agent procedure when the user says they sent an image (or you see the
 `Cannot read image` error):
 
-1. Run `cat ~/image-inbox/LAST_SEEN.md` — the watcher may already have described it.
-2. Otherwise run `see` (no args) from the shell; it picks the newest image.
-3. If no file exists, open `http://localhost:8388/` (browser upload server) or ask
-   the user to save the image into `~/image-inbox` and say "done".
+1. Run `python3 scripts/extract-session-images.py --all` (or `image-attach --all`)
+   then `cat ~/image-inbox/LAST_SEEN.md` — the watcher usually described it already.
+2. Otherwise run `see` (no args) from the shell; it picks the newest image, or
+   `bash vision.sh <path> "<specific question>"` for a targeted read.
+3. If no file exists at all, open `http://localhost:8388/` (browser upload server)
+   or ask the user to save the image into `~/image-inbox` and say "done".
 4. Never answer "I can't see images" without trying these steps first.
 
 ## Good prompts
@@ -93,9 +102,13 @@ Agent procedure when the user says they sent an image (or you see the
   `auto-vision-watch.sh` and `upload_server.py`).
 - Watcher logs: `/tmp/opencode/image-vision-watch.log`; processed-image state:
   `/tmp/opencode/image-vision-seen.tsv`. Delete the state file to force a re-scan.
-- `~/.config/opencode/opencode.json` sets `model = "opencode/nemotron-3.5-super-vl-free"`
-  as the default (and declares `modalities.input = ["text", "image"]`), so **new
-  sessions see chat image attachments natively**. Existing sessions keep their
+- Attachment bridge log: `/tmp/opencode/image-attachment-watch.log`; state:
+  `/tmp/opencode/extracted-session-images.tsv` (one sha256 per saved image).
+- `~/.config/opencode/opencode.json` keeps `model = "opencode/big-pickle"` as the
+  default for reliable tool use. Chat images reach disk through the attachment
+  bridge above, so a text-only default does not block vision. A vision-native
+  session can still be started with `/model opencode/nemotron-3.5-super-vl-free`.
+  Existing sessions keep their
   original model — start a new session, or use the upload/inbox helpers.
 - For videos, extract a frame first (`ffmpeg -ss 10 -i video.mp4 -frames:v 1 out.jpg`)
   or use the `sheet.jpg` / `*_qa.jpg` that ortha-clipper already produces.

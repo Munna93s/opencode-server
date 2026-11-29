@@ -445,6 +445,8 @@ cfg["$schema"] = "https://opencode.ai/config.json"
 # in the TUI) — a 7B model loops on OpenCode's tool protocol with this many
 # skills, so it must NOT be the default.
 # Image input goes through skills/image-vision/vision.sh -> local qwen2.5vl:3b.
+# Chat attachments are ALSO extracted straight from OpenCode session history by
+# scripts/image-attachment-watch.sh, so a text-only model never loses them.
 cfg["model"] = "opencode/big-pickle"
 # V2 uses the plural `providers` key; drop the deprecated V1 `provider` shape
 # so the fallback config from config/opencode.json stays authoritative.
@@ -467,6 +469,20 @@ PY
     nohup "$VISION_WATCH" >> /tmp/opencode/image-vision-watch.log 2>&1 &
   fi
   echo "    image vision ready: see | ~/image-inbox/LAST_SEEN.md"
+fi
+# Attachment bridge: a text-only model rejects chat images, but OpenCode still
+# stores them inline in session history. Pull them into ~/image-inbox so the
+# vision watcher above always describes them. No new dependency (stdlib only).
+ATTACH_EXTRACT="$SCRIPT_DIR/scripts/extract-session-images.py"
+ATTACH_WATCH="$SCRIPT_DIR/scripts/image-attachment-watch.sh"
+if [ -f "$ATTACH_EXTRACT" ] && [ -f "$ATTACH_WATCH" ]; then
+  chmod +x "$ATTACH_EXTRACT" "$ATTACH_WATCH"
+  mkdir -p "$HOME/.local/bin"
+  ln -sf "$ATTACH_EXTRACT" "$HOME/.local/bin/image-attach"
+  if ! pgrep -f "image-attachment-watch.sh" >/dev/null 2>&1; then
+    nohup "$ATTACH_WATCH" >> /tmp/opencode/image-attachment-watch.log 2>&1 &
+  fi
+  echo "    image attachment bridge ready: image-attach | ~/image-inbox/attachment_*"
 fi
 # Image upload page: for chats where the attached image never reaches disk.
 # Stdlib-only server. Started with VISION_UPLOAD_DIR=/tmp/opencode/inbox so the

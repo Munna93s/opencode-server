@@ -287,3 +287,11 @@ instagram-growth-os==1.0.1
 # on 2026-11-28. It is NOT a pip package and stays local (ComfyUI/ is gitignored).
 # setup.sh step [7/8] re-fetches it when COMFYUI_DOWNLOAD_MODELS=1. Free weights,
 # no API key; CPU-only here (512x512, 20 steps ~3 min per image).
+
+# --- Chat image attachment bridge (added 2026-11-29) ---
+# scripts/extract-session-images.py + scripts/image-attachment-watch.sh pull
+# inline base64 images out of OpenCode session history into ~/image-inbox even
+# when the active model is text-only (`Cannot read image`). Stdlib only:
+# urllib-free, uses `opencode api` via subprocess. NO new pip/npm/apt package.
+# setup.sh links `image-attach` and starts the watcher; auto-vision-watch.sh
+# then describes every saved image into ~/image-inbox/LAST_SEEN.md.
