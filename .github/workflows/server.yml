@@ -58,10 +58,17 @@ jobs:
         env:
           OPENCODE_SERVER_PASSWORD: ${{ secrets.SERVER_PASS }}
         run: |
-          nohup opencode serve --port 4096 --hostname 0.0.0.0 > /tmp/opencode.log 2>&1 &
+          # Own session + no RUNNER_TRACKING_ID: job/step cleanup cannot take
+          # the control plane down when a heavy local job (ComfyUI) is running.
+          env -u RUNNER_TRACKING_ID setsid nohup \
+            opencode serve --port 4096 --hostname 0.0.0.0 > /tmp/opencode.log 2>&1 &
           sleep 5
-          nohup cloudflared tunnel --url http://localhost:4096 > /tmp/cf.log 2>&1 &
-          
+          env -u RUNNER_TRACKING_ID setsid nohup \
+            cloudflared tunnel --url http://localhost:4096 > /tmp/cf.log 2>&1 &
+
+          # OOM priority: server/tunnel/runner survive, heavy jobs die first.
+          bash scripts/opencode-watchdog.sh protect || true
+
           for i in {1..30}; do
             TUNNEL_URL=$(grep -o 'https://[a-zA-Z0-9-]*\.trycloudflare\.com' /tmp/cf.log | head -n 1)
             if [ -n "$TUNNEL_URL" ]; then
