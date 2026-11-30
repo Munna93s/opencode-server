@@ -51,7 +51,7 @@ jobs:
           command -v ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
           python3 -m pip --version >/dev/null 2>&1 || sudo apt-get install -y python3-pip
           command -v opencode >/dev/null || sudo npm install -g @opencode/cli
-          sudo rm -f /usr/local/bin/cloudflared && curl -fsSL https://cloudflare.com | sudo tee /usr/share/keyrings/cloudflare-main.gpg >/dev/null && echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://cloudflare.com any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list >/dev/null && sudo apt-get update && sudo apt-get install -y cloudflared
+          sudo rm -f /usr/local/bin/cloudflared && wget -qO /tmp/cf.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb && sudo dpkg -i /tmp/cf.deb
 
 
 
