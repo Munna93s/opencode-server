@@ -35,5 +35,23 @@ REMOTE="${1:-origin}"
 REFSPEC="${2:-HEAD:main}"
 AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$PAT" | base64 -w0)"
 
+# .git/config on this server already carries a URL-scoped extraheader with the
+# GitHub App token. Adding a generic -c header leaves BOTH in place and GitHub
+# replies "Duplicate header: Authorization" (or keeps using the App token and
+# rejects workflow files). Swap the URL-scoped value for the duration of the
+# push and restore it on exit.
+CONFIG_KEY="http.https://github.com/.extraheader"
+OLD_HEADER="$(git config --get "$CONFIG_KEY" 2>/dev/null || true)"
+restore_header() {
+  git config --unset-all "$CONFIG_KEY" 2>/dev/null || true
+  if [ -n "$OLD_HEADER" ]; then
+    git config "$CONFIG_KEY" "$OLD_HEADER"
+  fi
+}
+trap restore_header EXIT
+
+git config --unset-all "$CONFIG_KEY" 2>/dev/null || true
+git config "$CONFIG_KEY" "$AUTH_HEADER"
+
 echo "Pushing $REFSPEC to $REMOTE with a workflows-capable PAT..."
-git -c "http.extraHeader=$AUTH_HEADER" push "$REMOTE" "$REFSPEC"
+git push "$REMOTE" "$REFSPEC"
