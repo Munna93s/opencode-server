@@ -776,6 +776,14 @@ for U in unlimited unlimited-vl; do
 done
 echo "    unlimited commands ready: unlimited, unlimited-vl"
 
+# ComfyUI: HARD RULE — only the safe wrapper may launch it (see AGENTS.md).
+# Aliases `comfyui` / `comfyui-safe` keep the rule in muscle memory.
+chmod +x "$SCRIPT_DIR/scripts/comfyui_safe.sh" 2>/dev/null || true
+for C in comfyui comfyui-safe; do
+  ln -sf "$SCRIPT_DIR/scripts/comfyui_safe.sh" "$HOME/.local/bin/$C"
+done
+echo "    comfyui ready: comfyui start|status|stop (never bare nohup/python main.py)"
+
 # Push workflow files that the default GitHub App token cannot update.
 # Token comes from WORKFLOW_PAT / GH_PAT / ~/.config/opencode/.env.local.
 chmod +x "$SCRIPT_DIR/scripts/push-with-workflows.sh" 2>/dev/null || true

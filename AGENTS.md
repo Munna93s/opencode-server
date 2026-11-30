@@ -4,6 +4,22 @@
 
 जब भी यूज़र इस सर्वर पर कोई नया skill, tool, python/npm/apt पैकेज या AI मॉडल इंस्टॉल करवाए, तो काम पूरा होते ही तुरंत `setup.sh`, `requirements.txt` और `skills/` फ़ोल्डर को अपडेट करो। इसके बाद बड़ी वीडियो फ़ाइलों (`*.mp4`, `*.zip`) को छोड़कर बाकी सभी बदलावों को सीधे GitHub रिपॉजिटरी (`Munna93s/opencode-server`) में push कर दो।
 
+### ComfyUI — hamesha safe wrapper (HARD RULE)
+
+ComfyUI se related har kaam me **sirf** `scripts/comfyui_safe.sh` (alias: `comfyui`) use karo. Seedha `nohup ./ComfyUI/venv/bin/python ./ComfyUI/main.py ...`, bare `python main.py`, ya cleanup ke liye `pkill -f comfy` / `killall python` **kabhi mat karo**. Is VM par OpenCode server, Cloudflare tunnel aur GitHub runner ek hi session me chalte hain — seedha launch ya broad kill se poora control plane (aur GitHub link) band ho jata hai.
+
+```bash
+scripts/comfyui_safe.sh start     # ya: comfyui start
+scripts/comfyui_safe.sh status    # comfyui status
+scripts/comfyui_safe.sh stop      # comfyui stop — sirf apna recorded PID group kill karta hai
+# SDXL/InstantID ke liye: COMFYUI_MIN_FREE_GIB=12 scripts/comfyui_safe.sh start
+# CPU threads badalne ke liye: COMFYUI_THREADS=4 scripts/comfyui_safe.sh start
+```
+
+Har naye session me yehi rule follow karo, chahe user "ComfyUI chalao", "image generate karo", "workflow run karo" ya "server theek karo" bole. Naya custom launch command mat banayein — wrapper hi use karna hai. Detail: `skills/comfyui/SKILL.md`.
+
+English: Always launch ComfyUI through `scripts/comfyui_safe.sh` (alias `comfyui`). Never use a bare `nohup .../main.py` or name-based `pkill`. The wrapper detaches it into its own session, caps CPU threads, gates on free RAM and sets `oom_score_adj=800`, so heavy CPU inference cannot take down the GitHub-hosted OpenCode server/tunnel. The control-plane processes are OOM-protected (`-1000`) by `scripts/opencode-watchdog.sh`.
+
 ### GitHub par media kabhi upload mat karein (HARD RULE)
 
 GitHub storage kam hai. **Koi bhi video, photo, audio ya clip** (`.mp4`, `.mov`, `.zip`, `.jpg`, `.png`, `.mp3`, `.wav` etc.) repo, release, release asset, GitHub LFS, gist ya kisi bhi GitHub-backed jagah par push/upload mat karein. Ye files hamesha local (`.gitignore` wali jagah) ya `/tmp/opencode` me rakhein. Sirf text manifests (`.txt`, `.md`, `.json`, `.srt`), scripts aur code GitHub par ja sakte hain.

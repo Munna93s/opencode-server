@@ -115,7 +115,10 @@ add_match() {
   echo "  [$1] $2"
 }
 
-if echo "$TASK_LOWER" | grep -qE 'limit|quota|free model|unlimited|local model|api key|gemini|groq'; then
+if echo "$TASK_LOWER" | grep -qE 'comfyui|comfy'; then
+  add_match comfyui_safe.sh "HARD RULE: ComfyUI hamesha 'scripts/comfyui_safe.sh start' (alias: comfyui) se chalao — seedha nohup/python ya pkill nahi"
+  add_match comfyui "Skill: skills/comfyui/SKILL.md (isolated venv, workflows, workflows kabhi seedha mat chalao)"
+elif echo "$TASK_LOWER" | grep -qE 'limit|quota|free model|unlimited|local model|api key|gemini|groq'; then
   add_match unlimited "Opt-in local OpenCode model (qwen2.5:7b, no key/rate-limit); default is opencode/big-pickle"
   add_match unlimited-vl "Unlimited local vision (qwen2.5vl:3b via Ollama REST), alias: unlimited-vl"
 elif echo "$TASK_LOWER" | grep -qE 'reel|short|tiktok|9:16|caption|clip|shorts'; then
