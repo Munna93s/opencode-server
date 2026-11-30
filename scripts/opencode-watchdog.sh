@@ -32,18 +32,23 @@ log() {
   printf '[%s] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >> "$WATCHDOG_LOG"
 }
 
-# Prevent duplicate watchdogs
-if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-  if [ -f "$LOCK_DIR/pid" ] && kill -0 "$(cat "$LOCK_DIR/pid" 2>/dev/null)" 2>/dev/null; then
-    echo "watchdog already running (pid $(cat "$LOCK_DIR/pid"))"
-    exit 0
+# Prevent duplicate watchdogs. The one-shot `protect` mode must bypass this
+# lock so setup.sh / CI can call it while the watchdog is already running.
+if [ "${1:-watch}" != "protect" ]; then
+  if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    if [ -f "$LOCK_DIR/pid" ] && kill -0 "$(cat "$LOCK_DIR/pid" 2>/dev/null)" 2>/dev/null; then
+      echo "watchdog already running (pid $(cat "$LOCK_DIR/pid"))"
+      exit 0
+    fi
+    rm -rf "$LOCK_DIR"
+    mkdir "$LOCK_DIR"
   fi
-  rm -rf "$LOCK_DIR"
-  mkdir "$LOCK_DIR"
+  echo $$ > "$LOCK_DIR/pid"
+  cleanup() { rm -rf "$LOCK_DIR"; }
+  trap cleanup EXIT
+  # TERM must actually stop the loop (old versions only removed the lock).
+  trap 'exit 0' INT TERM
 fi
-echo $$ > "$LOCK_DIR/pid"
-cleanup() { rm -rf "$LOCK_DIR"; }
-trap cleanup EXIT INT TERM
 
 server_healthy() {
   curl -fsS --max-time 5 "http://127.0.0.1:${PORT}/" >/dev/null 2>&1
@@ -54,10 +59,45 @@ cloudflared_running() {
     || pgrep -f "cloudflared tunnel --url http://127.0.0.1:${PORT}" >/dev/null 2>&1
 }
 
+# Keep the control plane alive even if a heavy job (ComfyUI, FaceFusion, ...)
+# eats all RAM: the kernel must kill that job, not the server/tunnel/runner.
+protect_pid() {
+  local pid="$1"
+  [ -n "$pid" ] || return 0
+  if command -v sudo >/dev/null 2>&1; then
+    sudo -n sh -c "echo -1000 > /proc/$pid/oom_score_adj" 2>/dev/null || true
+  else
+    echo -1000 > "/proc/$pid/oom_score_adj" 2>/dev/null || true
+  fi
+}
+
+protect_critical() {
+  local pids pid comm
+  pids="$(pgrep -f "opencode serve --port ${PORT}" 2>/dev/null || true)"
+  pids="$pids $(pgrep -f "cloudflared tunnel --url http" 2>/dev/null || true)"
+  pids="$pids $(pgrep -f "opencode-pty daemon" 2>/dev/null || true)"
+  pids="$pids $(pgrep -f "Runner.Listener run" 2>/dev/null || true)"
+  pids="$pids $(pgrep -f "Runner.Worker" 2>/dev/null || true)"
+  for pid in $pids; do
+    # pgrep -f also matches the tool shell whose command line mentions these
+    # strings. Never touch shells or the caller itself.
+    [ "$pid" = "$$" ] && continue
+    comm="$(cat "/proc/$pid/comm" 2>/dev/null || true)"
+    case "$comm" in
+      bash|sh|dash|grep|pgrep|sudo|cat|awk|tr) continue ;;
+      '') continue ;;
+    esac
+    protect_pid "$pid"
+  done
+}
+
 start_server() {
   log "starting opencode serve on ${HOST}:${PORT}"
-  nohup opencode serve --port "$PORT" --hostname "$HOST" >> "$OPENCODE_LOG" 2>&1 &
+  # Own session + no runner tracking ID: GitHub step cleanup cannot kill it.
+  setsid nohup env -u RUNNER_TRACKING_ID \
+    opencode serve --port "$PORT" --hostname "$HOST" >> "$OPENCODE_LOG" 2>&1 &
   sleep 3
+  protect_critical
 }
 
 capture_tunnel_url() {
@@ -79,16 +119,31 @@ capture_tunnel_url() {
 start_tunnel() {
   log "starting cloudflared quick tunnel -> http://localhost:${PORT}"
   printf '\n[%s] --- restarting cloudflared tunnel ---\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >> "$CF_LOG"
-  nohup cloudflared tunnel --url "http://localhost:${PORT}" --protocol http2 --retries 10 >> "$CF_LOG" 2>&1 &
+  setsid nohup env -u RUNNER_TRACKING_ID \
+    cloudflared tunnel --url "http://localhost:${PORT}" --protocol http2 --retries 10 \
+    >> "$CF_LOG" 2>&1 &
   capture_tunnel_url || true
+  protect_critical
 }
+
+# `bash scripts/opencode-watchdog.sh protect` is safe to call from setup.sh or
+# the GitHub workflow right after the services start.
+if [ "${1:-watch}" = "protect" ]; then
+  protect_critical
+  exit 0
+fi
 
 log "watchdog started (pid $$, interval ${CHECK_INTERVAL}s)"
 
 while true; do
+  # Re-apply after every restart (new PIDs), harmless when already protected.
+  protect_critical
+
   if ! server_healthy; then
     log "opencode health check failed; restarting server"
-    pkill -f "opencode serve --port ${PORT}" >/dev/null 2>&1 || true
+    # Exact PIDs only: a name-based pkill can match ComfyUI/other tool shells.
+    pids="$(pgrep -f "opencode serve --port ${PORT}" 2>/dev/null || true)"
+    for pid in $pids; do kill -TERM "$pid" 2>/dev/null || true; done
     sleep 1
     start_server
   fi

@@ -76,17 +76,31 @@ steps is much slower than SD1.5 — test at 512x512/10 steps first.
 (cd ComfyUI && venv/bin/python -c "import torch, comfy; print(torch.__version__)")
 ```
 
-## Start the web UI
+## Start the web UI (always use the safe wrapper)
 
 From the repo root:
 
 ```bash
-nohup ./ComfyUI/venv/bin/python ./ComfyUI/main.py --listen 0.0.0.0 --port 8188 --cpu > /tmp/comfyui.log 2>&1 &
+scripts/comfyui_safe.sh start          # detached, low priority, OOM-safe
+scripts/comfyui_safe.sh status
+scripts/comfyui_safe.sh stop           # kills only its own recorded PID group
 ```
 
-Then open `http://localhost:8188`. Omit `--cpu` only on a host with a supported
-GPU. Useful flags: `--port 8189` to avoid a clash, `--reserve-vram <GB>`,
-`--fp16-unet` / `--bf16-unet` on supported GPUs, `--disable-xformers`.
+Then open `http://localhost:8188`. Extra `main.py` flags can be appended to
+`start` (for example `scripts/comfyui_safe.sh start --port 8189`). Omit `--cpu`
+only on a host with a supported GPU by editing the wrapper invocation. Other
+useful flags: `--reserve-vram <GB>`, `--fp16-unet` / `--bf16-unet` on supported
+GPUs, `--disable-xformers`.
+
+**Never** launch ComfyUI with a bare `nohup ... &`, and never clean it up with
+name-based `pkill`/`killall`: this VM's OpenCode server, Cloudflare tunnel and
+GitHub runner share a session, so a broad kill or an out-of-memory event can
+take the whole control plane down. The wrapper puts ComfyUI in its own session,
+unsets `RUNNER_TRACKING_ID`, caps CPU threads (`COMFYUI_THREADS`, default 2),
+checks `MemAvailable` before starting (`COMFYUI_MIN_FREE_GIB`, default 6), and
+sets a high `oom_score_adj` so the kernel kills ComfyUI first instead of the
+server. Logs: `/tmp/opencode/comfyui.log`, PID: `/tmp/opencode/comfyui.pid`.
+For SDXL/InstantID work set `COMFYUI_MIN_FREE_GIB=12` before `start`.
 
 ## Submit a workflow without the UI
 

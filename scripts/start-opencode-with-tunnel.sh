@@ -24,17 +24,23 @@ mkdir -p "$LOG_DIR"
 : > "$CF_LOG" 2>/dev/null || true
 
 if ! curl -fsS --max-time 3 "http://127.0.0.1:${PORT}/" >/dev/null 2>&1; then
-  nohup opencode serve --port "$PORT" --hostname "$HOST" > /tmp/opencode.log 2>&1 &
+  env -u RUNNER_TRACKING_ID setsid nohup \
+    opencode serve --port "$PORT" --hostname "$HOST" > /tmp/opencode.log 2>&1 &
   sleep 5
 fi
 
 if ! pgrep -f "cloudflared tunnel --url http://localhost:${PORT}" >/dev/null 2>&1; then
-  nohup cloudflared tunnel --url "http://localhost:${PORT}" --protocol http2 --retries 10 > "$CF_LOG" 2>&1 &
+  env -u RUNNER_TRACKING_ID setsid nohup \
+    cloudflared tunnel --url "http://localhost:${PORT}" --protocol http2 --retries 10 > "$CF_LOG" 2>&1 &
 fi
 
 # Start watchdog for auto-recovery (idempotent)
-chmod +x "$SCRIPT_DIR/opencode-watchdog.sh" 2>/dev/null || true
-nohup "$SCRIPT_DIR/opencode-watchdog.sh" >> "$LOG_DIR/watchdog.log" 2>&1 &
+chmod +x "$SCRIPT_DIR/opencode-watchdog.sh" "$SCRIPT_DIR/comfyui_safe.sh" 2>/dev/null || true
+env -u RUNNER_TRACKING_ID setsid nohup \
+  "$SCRIPT_DIR/opencode-watchdog.sh" >> "$LOG_DIR/watchdog.log" 2>&1 &
+
+# Pin OOM scores immediately instead of waiting for the watchdog's next tick.
+"$SCRIPT_DIR/opencode-watchdog.sh" protect || true
 
 for i in $(seq 1 45); do
   TUNNEL_URL="$(grep -o 'https://[a-zA-Z0-9-]*\.trycloudflare\.com' "$CF_LOG" | head -n 1 || true)"
