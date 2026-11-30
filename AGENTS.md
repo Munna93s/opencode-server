@@ -62,3 +62,34 @@ Before starting any user task, always run `./scripts/kaam.sh "<task>"` (or `~/.l
 - Git push authentication is configured automatically on server start by `.github/workflows/server.yml` using the repository's `GH_PAT` secret. Do not ask the user for a token unless that secret is missing or invalid.
 - Large binaries are listed in `.gitignore` and stay local only; captions, SRT, JSON and text manifests are backed up.
 - After any install, run `bash -n setup.sh` and validate `.github/workflows/server.yml` before committing.
+
+## Modal GPU offloading (on-demand only)
+
+When the user explicitly asks for a GPU-heavy job (ComfyUI render, FaceFusion
+swap, or general GPU inference), use `modal_gpu.py` instead of trying to run it
+on this CPU-only VM. Never run Modal automatically on push, server start, or as
+part of any other task — only on an explicit request. Local CPU tools and the
+`comfyui_safe.sh` rule above still apply to local work.
+
+- From the repo root, with `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` exported in
+  the terminal (or written to `~/.modal.toml` by `modal setup`):
+
+  ```bash
+  modal run modal_gpu.py --task comfyui --args '{"workflow":"workflow.json"}'
+  modal run modal_gpu.py --task facefusion --args '{"source":"face.jpg","target":"target.mp4"}'
+  modal run modal_gpu.py --task general --args '{"command":"python -c \"import torch; print(torch.cuda.get_device_name(0))\" "}'
+  ```
+
+- Inputs go in `gpu_inputs/` (override with `--input-dir`); generated files are
+  downloaded into `output/` (override with `--output-dir`). Use `--upload-models`
+  only when the user accepts a large upload of local `ComfyUI/models`.
+- Every function in `modal_gpu.py` requests `gpu="T4"`. Dependencies are installed
+  inside the Modal image from `requirements-comfyui.txt` /
+  `requirements-facefusion.txt`, never into this server's system Python.
+- GitHub path: dispatch only `.github/workflows/modal-gpu.yml` via
+  `workflow_dispatch` with the `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` secrets.
+  That workflow commits text manifests/logs from `output/`; media files remain
+  gitignored and local, per the hard rule above.
+- The Modal CLI is installed with `python3 -m pip install --user modal`. Existing
+  `setup.sh`, `requirements.txt`, `server.yml` and CPU-only configs are left
+  untouched on purpose; do not add Modal to startup automation.
