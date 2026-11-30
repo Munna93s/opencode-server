@@ -59,7 +59,7 @@ fetch "https://huggingface.co/MonsterMMORPG/tools/resolve/main/antelopev2.zip" \
   "$C/models/insightface/antelopev2.zip" 360000000
 if [ -f "$C/models/insightface/antelopev2.zip" ]; then
   mkdir -p "$C/models/insightface/models"
-  (cd "$C/models/insightface/models" && unzip -oq ../../antelopev2.zip) \
+  (cd "$C/models/insightface/models" && unzip -oq ../antelopev2.zip) \
     || echo "WARNING: antelopev2 unzip failed" >&2
 fi
 # CLIP vision encoder + IP-Adapters (outfit/style reference).
