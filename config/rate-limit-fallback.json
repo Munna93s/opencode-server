@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "fallbackMode": "retry-last",
+  "fallbackMode": "cycle",
   "cooldownMs": 60000,
   "otherModels": "wait",
   "maxSubagentDepth": 10,
@@ -15,6 +15,33 @@
   "errorPatterns": {
     "custom": [
       {
+        "name": "run-stopped-or-transient",
+        "priority": 200,
+        "patterns": [
+          "run stopped with an error",
+          "timed out",
+          "timeout",
+          "econnreset",
+          "econnrefused",
+          "enotfound",
+          "fetch failed",
+          "socket hang up",
+          "connection reset",
+          "connection closed",
+          "connection refused",
+          "service unavailable",
+          "bad gateway",
+          "gateway timeout",
+          "internal server error",
+          "overloaded",
+          "temporarily unavailable",
+          "endpoint is unavailable",
+          "upstream request failed",
+          "provider.*error",
+          "model.*unavailable"
+        ]
+      },
+      {
         "name": "free-limit-reached",
         "priority": 100,
         "patterns": ["free limit reached", "free.?limit", "usage limit", "permission denied on the service", "rate limit", "quota exceeded"]
@@ -23,7 +50,8 @@
     "ignorePatterns": ["not your plan limits", "draw from your extra usage"]
   },
   "retryPolicy": {
-    "strategy": "immediate"
+    "strategy": "immediate",
+    "maxRetries": 5
   },
   "configReload": {
     "enabled": true,

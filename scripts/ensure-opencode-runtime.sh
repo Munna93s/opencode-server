@@ -22,12 +22,18 @@ else
   chmod -R u+rwX "$CFG_DIR" "$LOG_DIR" 2>/dev/null || true
 fi
 
-# Install baseline config if missing.
+# Install/refresh baseline config. rate-limit-fallback config is refreshed so
+# auto-switch rules stay active even on existing servers.
 if [ ! -f "$CFG_DIR/opencode.json" ] && [ -f "$ROOT/config/opencode.json" ]; then
   cp "$ROOT/config/opencode.json" "$CFG_DIR/opencode.json"
 fi
-if [ ! -f "$CFG_DIR/rate-limit-fallback.json" ] && [ -f "$ROOT/config/rate-limit-fallback.json" ]; then
+if [ -f "$ROOT/config/rate-limit-fallback.json" ]; then
   cp "$ROOT/config/rate-limit-fallback.json" "$CFG_DIR/rate-limit-fallback.json"
+fi
+# Install project-level plugin for auto-switch-on-error if present.
+mkdir -p "$ROOT/.opencode/plugins" "$CFG_DIR/plugins" 2>/dev/null || true
+if [ -f "$ROOT/.opencode/plugins/auto-switch-on-error.js" ]; then
+  cp "$ROOT/.opencode/plugins/auto-switch-on-error.js" "$CFG_DIR/plugins/auto-switch-on-error.js"
 fi
 
 # Start watchdog loop if not running.
