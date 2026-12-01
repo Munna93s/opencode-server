@@ -46,13 +46,17 @@ def api(path):
 
 
 def session_ids(current, all_sessions):
-    if all_sessions:
+    # Permanent recovery: if no explicit session is available, scan recent sessions
+    # rather than failing. Chat attachments live in session history even when a
+    # text-only model rejected them.
+    if all_sessions or not current:
         response = api("/api/session?limit=100")
         data = response.get("data") if isinstance(response, dict) else response
         if not isinstance(data, list):
-            return []
-        return [s.get("id") for s in data if s.get("id")]
-    return [current] if current else []
+            return [] if not current else [current]
+        ids = [s.get("id") for s in data if isinstance(s, dict) and s.get("id")]
+        return ids or ([current] if current else [])
+    return [current]
 
 
 def walk_images(node):
@@ -91,7 +95,7 @@ def main():
 
     ids = session_ids(args.session, args.all)
     if not ids:
-        print("No session id. Pass --session or set OPENCODE_SESSION_ID.", file=sys.stderr)
+        print("No sessions found via opencode API. Is opencode server running?", file=sys.stderr)
         return 1
 
     saved = []

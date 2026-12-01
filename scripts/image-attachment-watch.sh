@@ -17,6 +17,13 @@ mkdir -p "$(dirname "$LOG")" "$HOME/image-inbox"
 echo "[image-attachment-watch] started $(date -Is)" >> "$LOG"
 
 while true; do
+  if ! pgrep -f "auto-vision-watch.sh" >/dev/null 2>&1; then
+    VISION_WATCH="$ROOT/skills/image-vision/auto-vision-watch.sh"
+    if [ -x "$VISION_WATCH" ]; then
+      nohup "$VISION_WATCH" >> /tmp/opencode/image-vision-watch.log 2>&1 &
+      echo "[image-attachment-watch] restarted auto-vision watcher $(date -Is)" >> "$LOG"
+    fi
+  fi
   if python3 "$EXTRACTOR" --all >> "$LOG" 2>&1; then
     :
   else

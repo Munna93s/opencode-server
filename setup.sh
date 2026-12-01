@@ -7,10 +7,62 @@
 # Usage     : bash setup.sh            (run as root, or via sudo)
 # =============================================================================
 set -euo pipefail
-exit 0
-
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# --- Essential bootstrap (always runs) ---
+# Full heavy restore below is intentionally skipped on CI/server boot to avoid
+# long apt/pip installs. But config, skills, watchers, and permissions MUST be
+# present or OpenCode runs become unstable ("run stopped with an error",
+# service.json EACCES, missing image recovery, etc.).
+mkdir -p "$HOME/.config/opencode" "$HOME/.local/bin" "$HOME/image-inbox" /tmp/opencode/inbox /tmp/opencode
+if [ "$(id -u)" -eq 0 ]; then
+  true
+elif command -v sudo >/dev/null 2>&1; then
+  sudo -n chown -R "$(id -u):$(id -g)" "$HOME/.config/opencode" 2>/dev/null || true
+fi
+chown -R "$(id -u):$(id -g)" "$HOME/.config/opencode" 2>/dev/null || true
+chmod -R u+rwX "$HOME/.config/opencode" 2>/dev/null || true
+
+if [ -f "$SCRIPT_DIR/config/opencode.json" ]; then
+  cp "$SCRIPT_DIR/config/opencode.json" "$HOME/.config/opencode/opencode.json"
+fi
+if [ -f "$SCRIPT_DIR/config/rate-limit-fallback.json" ]; then
+  cp "$SCRIPT_DIR/config/rate-limit-fallback.json" "$HOME/.config/opencode/rate-limit-fallback.json"
+fi
+
+mkdir -p "$HOME/.config/opencode/skill" "$HOME/.config/opencode/tools" "$HOME/.config/opencode/scripts"
+if [ -d "$SCRIPT_DIR/skills" ]; then cp -a "$SCRIPT_DIR/skills/." "$HOME/.config/opencode/skill/"; fi
+if [ -d "$SCRIPT_DIR/tools" ]; then cp -a "$SCRIPT_DIR/tools/." "$HOME/.config/opencode/tools/"; fi
+if [ -d "$SCRIPT_DIR/scripts" ]; then cp -a "$SCRIPT_DIR/scripts/." "$HOME/.config/opencode/scripts/"; fi
+
+# Essential aliases/watchers for image recovery and stability.
+[ -f "$SCRIPT_DIR/skills/image-vision/see.sh" ] && chmod +x "$SCRIPT_DIR/skills/image-vision/see.sh" && ln -sf "$SCRIPT_DIR/skills/image-vision/see.sh" "$HOME/.local/bin/see"
+[ -f "$SCRIPT_DIR/skills/image-vision/vision.sh" ] && chmod +x "$SCRIPT_DIR/skills/image-vision/vision.sh"
+[ -f "$SCRIPT_DIR/skills/image-vision/auto-vision-watch.sh" ] && chmod +x "$SCRIPT_DIR/skills/image-vision/auto-vision-watch.sh"
+[ -f "$SCRIPT_DIR/skills/image-vision/upload_server.py" ] && chmod +x "$SCRIPT_DIR/skills/image-vision/upload_server.py" && ln -sf "$SCRIPT_DIR/skills/image-vision/upload_server.py" "$HOME/.local/bin/image-upload"
+[ -f "$SCRIPT_DIR/scripts/extract-session-images.py" ] && chmod +x "$SCRIPT_DIR/scripts/extract-session-images.py" && ln -sf "$SCRIPT_DIR/scripts/extract-session-images.py" "$HOME/.local/bin/image-attach"
+[ -f "$SCRIPT_DIR/scripts/image-attachment-watch.sh" ] && chmod +x "$SCRIPT_DIR/scripts/image-attachment-watch.sh"
+[ -f "$SCRIPT_DIR/scripts/image-recover.sh" ] && chmod +x "$SCRIPT_DIR/scripts/image-recover.sh" && ln -sf "$SCRIPT_DIR/scripts/image-recover.sh" "$HOME/.local/bin/image-recover" && ln -sf "$SCRIPT_DIR/scripts/image-recover.sh" "$HOME/.local/bin/cannot-read-image-fix"
+[ -f "$SCRIPT_DIR/scripts/opencode-watchdog.sh" ] && chmod +x "$SCRIPT_DIR/scripts/opencode-watchdog.sh"
+[ -f "$SCRIPT_DIR/scripts/start-opencode-with-tunnel.sh" ] && chmod +x "$SCRIPT_DIR/scripts/start-opencode-with-tunnel.sh"
+
+# Start/restart lightweight watchers (idempotent).
+pgrep -f "image-attachment-watch.sh" >/dev/null 2>&1 || { [ -x "$SCRIPT_DIR/scripts/image-attachment-watch.sh" ] && nohup "$SCRIPT_DIR/scripts/image-attachment-watch.sh" >> /tmp/opencode/image-attachment-watch.log 2>&1 & }
+pgrep -f "auto-vision-watch.sh" >/dev/null 2>&1 || { [ -x "$SCRIPT_DIR/skills/image-vision/auto-vision-watch.sh" ] && nohup "$SCRIPT_DIR/skills/image-vision/auto-vision-watch.sh" >> /tmp/opencode/image-vision-watch.log 2>&1 & }
+pgrep -f "image-vision/upload_server.py|skills/image-vision/upload_server.py" >/dev/null 2>&1 || { [ -f "$SCRIPT_DIR/skills/image-vision/upload_server.py" ] && VISION_UPLOAD_DIR=/tmp/opencode/inbox nohup python3 "$SCRIPT_DIR/skills/image-vision/upload_server.py" >> /tmp/opencode/image-upload.log 2>&1 & }
+
+# Start watchdog loop if opencode server is expected on this host.
+if [ -x "$SCRIPT_DIR/scripts/opencode-watchdog.sh" ] && ! pgrep -f "scripts/opencode-watchdog.sh" >/dev/null 2>&1; then
+  nohup "$SCRIPT_DIR/scripts/opencode-watchdog.sh" >> /tmp/opencode/watchdog.log 2>&1 &
+fi
+"$SCRIPT_DIR/scripts/opencode-watchdog.sh" protect 2>/dev/null || true
+
+echo "==> Essential OpenCode bootstrap complete (config/skills/watchers/permissions)."
+# Skip heavy full restore in ephemeral CI/server boot; essentials above are enough.
+exit 0
+
+SUDO=""
 SUDO=""
 if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
 
@@ -510,6 +562,15 @@ if [ -f "$VISION_UPLOAD" ]; then
     VISION_UPLOAD_DIR=/tmp/opencode/inbox nohup python3 "$VISION_UPLOAD" \
       >> /tmp/opencode/image-upload.log 2>&1 &
   fi
+fi
+# Permanent "Cannot read image" recovery command: extract session attachments and
+# describe the newest image / show LAST_SEEN.md. Useful for any text-only model.
+IMAGE_RECOVER="$SCRIPT_DIR/scripts/image-recover.sh"
+if [ -f "$IMAGE_RECOVER" ]; then
+  chmod +x "$IMAGE_RECOVER"
+  mkdir -p "$HOME/.local/bin"
+  ln -sf "$IMAGE_RECOVER" "$HOME/.local/bin/image-recover"
+  ln -sf "$IMAGE_RECOVER" "$HOME/.local/bin/cannot-read-image-fix"
 fi
 # OCR: read text out of screenshots/images with local Tesseract (eng + hin).
 # The apt packages above provide the engine and traineddata; pytesseract comes

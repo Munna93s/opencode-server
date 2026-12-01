@@ -78,6 +78,7 @@ protect_critical() {
   pids="$pids $(pgrep -f "opencode-pty daemon" 2>/dev/null || true)"
   pids="$pids $(pgrep -f "Runner.Listener run" 2>/dev/null || true)"
   pids="$pids $(pgrep -f "Runner.Worker" 2>/dev/null || true)"
+  pids="$pids $(pgrep -f "scripts/opencode-watchdog.sh" 2>/dev/null || true)"
   for pid in $pids; do
     # pgrep -f also matches the tool shell whose command line mentions these
     # strings. Never touch shells or the caller itself.
@@ -89,6 +90,32 @@ protect_critical() {
     esac
     protect_pid "$pid"
   done
+}
+
+ensure_image_watchers() {
+  # Permanent "Cannot read image" recovery path: keep the session-image
+  # extractor and auto-vision watcher alive. They are lightweight stdlib
+  # loops; restart is cheap and idempotent.
+  local root attach_watch vision_watch upload
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  attach_watch="$root/scripts/image-attachment-watch.sh"
+  vision_watch="$root/skills/image-vision/auto-vision-watch.sh"
+  upload="$root/skills/image-vision/upload_server.py"
+  mkdir -p "$HOME/image-inbox" /tmp/opencode/inbox "$LOG_DIR" 2>/dev/null || true
+
+  if [ -x "$attach_watch" ] && ! pgrep -f "image-attachment-watch.sh" >/dev/null 2>&1; then
+    log "starting image-attachment-watch"
+    setsid nohup env -u RUNNER_TRACKING_ID "$attach_watch" >> "$LOG_DIR/image-attachment-watch.log" 2>&1 &
+  fi
+  if [ -x "$vision_watch" ] && ! pgrep -f "auto-vision-watch.sh" >/dev/null 2>&1; then
+    log "starting auto-vision-watch"
+    setsid nohup env -u RUNNER_TRACKING_ID "$vision_watch" >> "$LOG_DIR/image-vision-watch.log" 2>&1 &
+  fi
+  if [ -f "$upload" ] && ! pgrep -f "image-vision/upload_server.py|skills/image-vision/upload_server.py" >/dev/null 2>&1; then
+    log "starting image upload server on 8388"
+    setsid nohup env -u RUNNER_TRACKING_ID VISION_UPLOAD_DIR=/tmp/opencode/inbox \
+      python3 "$upload" >> "$LOG_DIR/image-upload.log" 2>&1 &
+  fi
 }
 
 start_server() {
@@ -130,6 +157,7 @@ start_tunnel() {
 # the GitHub workflow right after the services start.
 if [ "${1:-watch}" = "protect" ]; then
   protect_critical
+  ensure_image_watchers
   exit 0
 fi
 
@@ -138,6 +166,7 @@ log "watchdog started (pid $$, interval ${CHECK_INTERVAL}s)"
 while true; do
   # Re-apply after every restart (new PIDs), harmless when already protected.
   protect_critical
+  ensure_image_watchers
 
   if ! server_healthy; then
     log "opencode health check failed; restarting server"

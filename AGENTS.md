@@ -4,6 +4,51 @@
 
 जब भी यूज़र इस सर्वर पर कोई नया skill, tool, python/npm/apt पैकेज या AI मॉडल इंस्टॉल करवाए, तो काम पूरा होते ही तुरंत `setup.sh`, `requirements.txt` और `skills/` फ़ोल्डर को अपडेट करो। इसके बाद बड़ी वीडियो फ़ाइलों (`*.mp4`, `*.zip`) को छोड़कर बाकी सभी बदलावों को सीधे GitHub रिपॉजिटरी (`Munna93s/opencode-server`) में push कर दो।
 
+### Image input — "Cannot read image" permanent fix (HARD RULE)
+
+Jab bhi user image bheje aur model/harness `Cannot read image (this model does not support image input)` de, ya image dikh na rahi ho, **kabhi user ko "I can't see images" bolkar rukna nahi hai**. Ye model capability limit hai, image lost nahi hoti. Hamesha ye recovery flow chalayein:
+
+```bash
+# 1) Session history se inline image attachments disk par nikaalo
+python3 scripts/extract-session-images.py --all
+
+# 2) Auto-described result dekho (auto-vision watcher LAST_SEEN.md likhta hai)
+cat ~/image-inbox/LAST_SEEN.md | tail -120
+
+# 3) Agar description nahi mila, newest image ko directly describe karo
+see
+# ya specific sawal ke saath:
+bash skills/image-vision/vision.sh "$(ls -t ~/image-inbox/attachment_* /tmp/opencode/inbox/* 2>/dev/null | head -1)" "Describe this image in detail."
+```
+
+Agar disk par koi image file na mile, to user ko browser upload page use karne ko bolo: `http://localhost:8388/` (script: `skills/image-vision/upload_server.py`, alias `image-upload`). Upload ke baad `cat /tmp/opencode/vision_latest.txt` se path lo aur `vision.sh`/`see` se describe karo.
+
+Permanent infra: `scripts/image-attachment-watch.sh` session images ko `~/image-inbox/` me extract karta hai; `skills/image-vision/auto-vision-watch.sh` unhe describe karke `~/image-inbox/LAST_SEEN.md` me likhta hai; `scripts/opencode-watchdog.sh` in watchers ko alive rakhta hai. `setup.sh` inhe install/start karta hai. Image/media files GitHub par upload nahi karni.
+
+English: On any `Cannot read image (this model does not support image input)` or missing-image case, never stop at "I can't see images". Extract session attachments with `python3 scripts/extract-session-images.py --all`, read `~/image-inbox/LAST_SEEN.md`, or run `see`/`vision.sh` on the newest extracted image. If no file exists, use the local upload page at `http://localhost:8388/` and then describe the uploaded path. The attachment bridge + auto-vision watchers + watchdog keep this working permanently; do not upload images to GitHub.
+
+### "Run stopped with an error" / sudden stop — permanent fix (HARD RULE)
+
+Agar OpenCode run beech me `Run stopped with an error`, `EACCES ... service.json`, ya achanak stop ho jaye, to ye usually runtime/config/permission issue hota hai, normal chat error nahi. Turant ye recovery karo:
+
+```bash
+# 1) Runtime guard (permissions + config + watchers + watchdog)
+bash scripts/ensure-opencode-runtime.sh
+
+# 2) Agar ~/.config/opencode root-owned ho gaya ho to fix karo
+sudo chown -R runner:runner ~/.config/opencode ~/.local/share/opencode 2>/dev/null || true
+chmod -R u+rwX ~/.config/opencode ~/.local/share/opencode 2>/dev/null || true
+
+# 3) Watchdog/status check
+pgrep -af 'opencode serve|opencode-watchdog|cloudflared tunnel' || true
+tail -n 60 /tmp/opencode/watchdog.log 2>/dev/null || true
+tail -n 80 /tmp/opencode.log 2>/dev/null || true
+```
+
+Permanent infra: `setup.sh` ab essential bootstrap hamesha karta hai (exit-before-heavy-restore bug removed), `scripts/ensure-opencode-runtime.sh` idempotent guard hai, `scripts/opencode-watchdog.sh` server/tunnel/image-watchers ko auto-restart + OOM-protect karta hai, aur GitHub workflow server start se pehle `.config/opencode` ownership fix karta hai. Kisi bhi normal task ke liye in watchdog/control-plane processes ko kill mat karo.
+
+English: For sudden `Run stopped with an error` / service.json EACCES / unexpected stop, run `scripts/ensure-opencode-runtime.sh`, fix `~/.config/opencode` ownership if needed, and verify watchdog/server logs. The permanent fix is in setup bootstrap + runtime guard + watchdog + workflow ownership repair; do not kill control-plane processes during normal work.
+
 ### ComfyUI — hamesha safe wrapper (HARD RULE)
 
 ComfyUI se related har kaam me **sirf** `scripts/comfyui_safe.sh` (alias: `comfyui`) use karo. Seedha `nohup ./ComfyUI/venv/bin/python ./ComfyUI/main.py ...`, bare `python main.py`, ya cleanup ke liye `pkill -f comfy` / `killall python` **kabhi mat karo**. Is VM par OpenCode server, Cloudflare tunnel aur GitHub runner ek hi session me chalte hain — seedha launch ya broad kill se poora control plane (aur GitHub link) band ho jata hai.

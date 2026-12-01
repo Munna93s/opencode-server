@@ -129,8 +129,8 @@ elif echo "$TASK_LOWER" | grep -qE 'reel|short|tiktok|9:16|caption|clip|shorts';
   add_match video-editing "AI video editing: color grade, speed, style transfer, trimming, effects"
 elif echo "$TASK_LOWER" | grep -qE 'face|swap|deepfake|lip-sync|lip sync|colourise|background'; then
   add_match facefusion "Face swap, face restore, lip-sync, colourise, background-remove (facefusion venv)"
-elif echo "$TASK_LOWER" | grep -qE 'image|foto|photo|generate|screenshot|meme|chart|diagram|dekhein|samajh'; then
-  add_match image-vision "Image dekhna/samajhna (vision.sh: cloud VL -> local ollama/qwen2.5vl:3b fallback; unlimited-vl command)"
+elif echo "$TASK_LOWER" | grep -qE 'image|foto|photo|generate|screenshot|meme|chart|diagram|dekhein|samajh|cannot read image|image input|attachment'; then
+  add_match image-vision "Image dekhna/samajhna + 'Cannot read image' recovery: image-recover / see / vision.sh / image-attach"
   add_match ocr "Image/screenshot se text nikalna (Tesseract eng+hin, ocr alias)"
   add_match comfyui "Image/video generation workflow (ComfyUI venv)"
   add_match opensora "Text/video-to-video generation (Open-Sora, CPU-only)"

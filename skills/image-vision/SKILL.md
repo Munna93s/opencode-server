@@ -76,13 +76,15 @@ base64 part under `files` in the session message history (API:
 Agent procedure when the user says they sent an image (or you see the
 `Cannot read image` error):
 
-1. Run `python3 scripts/extract-session-images.py --all` (or `image-attach --all`)
-   then `cat ~/image-inbox/LAST_SEEN.md` — the watcher usually described it already.
-2. Otherwise run `see` (no args) from the shell; it picks the newest image, or
-   `bash vision.sh <path> "<specific question>"` for a targeted read.
-3. If no file exists at all, open `http://localhost:8388/` (browser upload server)
-   or ask the user to save the image into `~/image-inbox` and say "done".
-4. Never answer "I can't see images" without trying these steps first.
+1. Run `image-recover` (alias: `cannot-read-image-fix`) — it extracts session
+   attachments, prints `~/image-inbox/LAST_SEEN.md` if present, or describes the
+   newest extracted image via `vision.sh`.
+2. Manual fallback: `python3 scripts/extract-session-images.py --all` then
+   `cat ~/image-inbox/LAST_SEEN.md`, or `see` / `bash vision.sh <path> "<question>"`.
+3. If no file exists at all, open `http://localhost:8388/` (browser upload server,
+   alias `image-upload`) or ask the user to save the image into `~/image-inbox`.
+4. Never answer "I can't see images" without trying these steps first. The bridge
+   is permanent: watchdog restarts attachment/vision watchers and upload server.
 
 ## Good prompts
 
