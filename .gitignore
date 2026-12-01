@@ -34,6 +34,10 @@
 /tools/dramabox/node_modules/
 /dramabox/
 
+# Local chat UI runtime data (chats/logs — private, never commit)
+/tools/local-uncensored-chat/chat_data/
+/tools/local-uncensored-chat/logs/
+
 # Python / cache noise
 __pycache__/
 *.py[cod]

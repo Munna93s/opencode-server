@@ -787,6 +787,14 @@ for U in unlimited unlimited-vl; do
 done
 echo "    unlimited commands ready: unlimited, unlimited-vl"
 
+# Local chat UI bundled from the USB-Uncensored-LLM kit (stdlib Python only).
+# Do NOT run the upstream Linux/install.sh: it starts a second Ollama on port
+# 11434 and pkill's by name. The UI runs on 127.0.0.1:3333, no auth — never
+# expose it publicly. Model binaries stay local under /tmp/opencode/.
+chmod +x "$SCRIPT_DIR/scripts/start-local-chat.sh" 2>/dev/null || true
+ln -sf "$SCRIPT_DIR/scripts/start-local-chat.sh" "$HOME/.local/bin/local-chat"
+echo "    local-chat ready: local-chat start|stop|status (http://127.0.0.1:3333)"
+
 # ComfyUI: HARD RULE — only the safe wrapper may launch it (see AGENTS.md).
 # Aliases `comfyui` / `comfyui-safe` keep the rule in muscle memory.
 chmod +x "$SCRIPT_DIR/scripts/comfyui_safe.sh" 2>/dev/null || true

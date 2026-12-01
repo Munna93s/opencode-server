@@ -295,3 +295,11 @@ instagram-growth-os==1.0.1
 # urllib-free, uses `opencode api` via subprocess. NO new pip/npm/apt package.
 # setup.sh links `image-attach` and starts the watcher; auto-vision-watch.sh
 # then describes every saved image into ~/image-inbox/LAST_SEEN.md.
+
+# --- Local uncensored-model chat UI (added 2026-12-01) ---
+# tools/local-uncensored-chat/ (FastChatUI.html + chat_server.py) and
+# skills/local-uncensored-chat/SKILL.md come from the user-supplied
+# USB-Uncensored-LLM zip. Stdlib Python only: NO new pip/npm/apt package.
+# The GGUF (gemma2-2b-local, ~1.7 GB) is imported into the existing Ollama
+# store and stays local under /tmp/opencode/USB-Uncensored-LLM/ — never commit
+# model binaries. See scripts/start-local-chat.sh (localhost:3333 only).
