@@ -30,6 +30,10 @@
 !remotion-starter/remotion.config.ts
 !remotion-starter/src/**/*.ts
 
+# dramabox-dl (Node.js deps are reinstalled by setup.sh)
+/tools/dramabox/node_modules/
+/dramabox/
+
 # Python / cache noise
 __pycache__/
 *.py[cod]

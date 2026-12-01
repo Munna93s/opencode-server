@@ -339,6 +339,17 @@ else
   echo "WARNING: remotion-starter directory not found" >&2
 fi
 
+echo "==> dramabox-dl: Dramabox episode downloader (tools/dramabox)"
+# Node wrapper around @zhadev/dramabox. node_modules is reinstalled here (gitignored).
+DRAMABOX_DIR="$SCRIPT_DIR/tools/dramabox"
+if [ -f "$DRAMABOX_DIR/package.json" ]; then
+  ( cd "$DRAMABOX_DIR" && npm install --no-audit --no-fund >/dev/null 2>&1 ) \
+    || echo "WARNING: dramabox-dl npm install failed" >&2
+  echo "    dramabox-dl ready: scripts/dramabox <link|bookId|title>  (self-test: scripts/dramabox --selftest)"
+else
+  echo "WARNING: tools/dramabox/package.json not found" >&2
+fi
+
 echo "==> [5/8] OpenCode skills: restoring from backup"
 mkdir -p "$HOME/.config/opencode/skill"
 if [ -d "$SCRIPT_DIR/skills" ]; then

@@ -1,0 +1,21 @@
+{
+  "name": "dramabox-dl",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CLI: Dramabox link/bookId -> episode mp4 downloader (personal offline viewing)",
+  "type": "module",
+  "bin": {
+    "dramabox-dl": "./dramabox-dl.mjs"
+  },
+  "scripts": {
+    "start": "node dramabox-dl.mjs",
+    "selftest": "node dramabox-dl.mjs --selftest"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@zhadev/dramabox": "0.0.2",
+    "https-proxy-agent": "^7.0.6"
+  }
+}

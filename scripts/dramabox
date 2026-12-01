@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# dramabox — thin wrapper around tools/dramabox/dramabox-dl.mjs
+# Usage: scripts/dramabox "<link|bookId|title>" [--list|--from N|--to N|--out DIR|--proxy URL ...]
+#        scripts/dramabox --selftest
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+TOOL_DIR="$SCRIPT_DIR/../tools/dramabox"
+
+if [ ! -f "$TOOL_DIR/dramabox-dl.mjs" ]; then
+  echo "dramabox-dl.mjs not found in $TOOL_DIR" >&2
+  exit 1
+fi
+
+if [ ! -d "$TOOL_DIR/node_modules" ]; then
+  echo "installing node deps (first run)…" >&2
+  ( cd "$TOOL_DIR" && npm install --no-audit --no-fund >/dev/null 2>&1 ) \
+    || { echo "npm install failed in $TOOL_DIR" >&2; exit 1; }
+fi
+
+cd "$TOOL_DIR"
+exec node dramabox-dl.mjs "$@"
