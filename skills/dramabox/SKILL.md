@@ -6,7 +6,8 @@ description: Dramabox (short-drama app) link/bookId/title se episode mp4 downloa
 # dramabox — episode downloader
 
 Tool: `tools/dramabox/dramabox-dl.mjs` (Node ≥18, wrapper: `scripts/dramabox`).
-Upstream client: [`@zhadev/dramabox`](https://github.com/zhadevv/dramabox) v0.0.2 (MIT, © zhadevv).
+Phone/server script: `tools/dramabox/dramabox-phone.mjs` (standalone, `@zhadev/dramabox`).
+Upstream client: [`@zhadev/dramabox`](https://github.com/zhadevv/dramabox) v0.0.3 (MIT, © zhadevv).
 Full docs: `tools/dramabox/README.md`.
 
 ## Kaam kaise karein
@@ -21,6 +22,24 @@ scripts/dramabox --selftest                            # engine test (offline)
 
 Output: `<out>/EP001.mp4 …` + `_manifest.json` (resume ledger + per-episode status).
 Defaults: `--out dramabox/<bookId>-<slug>`, language `in`, 3 retries.
+
+## Phone / home network par (jab server IP block ho)
+
+Datacenter IP 403 khata hai, par ghar/mobile (residential) IP par script direct
+chalta hai — Termux bhi. Script `node_modules` ke saath same folder me rakhein:
+
+```bash
+mkdir -p ~/db && cd ~/db
+npm init -y && npm i @zhadev/dramabox
+# dramabox-phone.mjs yahin copy/download karein
+node dramabox-phone.mjs <bookId> [from] [to] [outDir]
+
+# Termux example (pehle: termux-setup-storage)
+node dramabox-phone.mjs 42000021499 1 10 /sdcard/Download/Dramabox
+```
+
+Har episode ke liye pehle mobile API (`getStreamUrl`) try hota hai, phir web
+scraper; download resumable hai (`.part`). VIP/locked episodes skip.
 
 ## Pehle ye check karein (bada catch)
 
