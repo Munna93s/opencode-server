@@ -60,33 +60,21 @@ jobs:
         env:
           OPENCODE_SERVER_PASSWORD: ${{ secrets.SERVER_PASS }}
         run: |
-          # Own session + no RUNNER_TRACKING_ID: job/step cleanup cannot take
-          # the control plane down when a heavy local job (ComfyUI) is running.
-          env -u RUNNER_TRACKING_ID setsid nohup \
-            opencode serve --port 4096 --hostname 0.0.0.0 > /tmp/opencode.log 2>&1 &
-          sleep 5
-          env -u RUNNER_TRACKING_ID setsid nohup \
-            cloudflared tunnel --url http://localhost:4096 > /tmp/cf.log 2>&1 &
+        # Own session + no RUNNER_TRACKING_ID: job/step cleanup cannot take
+        # the control plane down when a heavy local job (ComfyUI) is running.
+        env -u RUNNER_TRACKING_ID setsid nohup \
+          opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
+        sleep 5
+        env -u RUNNER_TRACKING_ID setsid nohup \
+          cloudflared tunnel run --token ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }} >/tmp/cf.log 2>&1 &
 
-          # OOM priority: server/tunnel/runner survive, heavy jobs die first.
-          bash scripts/opencode-watchdog.sh protect || true
+        # OOM priority: server/tunnel/runner survive, heavy jobs die first.
+        bash scripts/opencode-watchdog.sh protect || true
 
-          for i in {1..30}; do
-            TUNNEL_URL=$(grep -o 'https://[a-zA-Z0-9-]*\.trycloudflare\.com' /tmp/cf.log | head -n 1)
-            if [ -n "$TUNNEL_URL" ]; then
-              break
-            fi
-            sleep 2
-          done
-          
-          if [ -n "$TUNNEL_URL" ]; then
-            echo "=========================================="
-            echo "YOUR OPENCODE LINK: $TUNNEL_URL"
-            echo "=========================================="
-          else
-            cat /tmp/cf.log
-            exit 1
-          fi
+        sleep 5
+        echo "=========================================="
+        echo "CLOUDFLARE NAMED TUNNEL STARTED (PORT 4096)"
+        echo "=========================================="
 
       - name: Keep Server Running (5.5 Hours)
         run: sleep 19800
