@@ -56,14 +56,17 @@ jobs:
 
 
 
+      - name: Connect Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          oauth-client-id: ""
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          tags: ""
+
       - name: Start Server & Show Link
         env:
           OPENCODE_SERVER_PASSWORD: ${{ secrets.SERVER_PASS }}
         run: |
-          curl -fsSL https://tailscale.com | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
-          curl -fsSL https://tailscale.com | sudo tee /etc/apt/sources.list.d/tailscale.list
-          sudo apt-get update -y && sudo apt-get install -y tailscale
-          sudo tailscale up --authkey=${{ secrets.TAILSCALE_AUTHKEY }} --hostname=opencode-server
           env -u RUNNER_TRACKING_ID setsid nohup opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
           bash scripts/opencode-watchdog.sh protect || true
           sleep 5
