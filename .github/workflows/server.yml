@@ -60,12 +60,15 @@ jobs:
         env:
           OPENCODE_SERVER_PASSWORD: ${{ secrets.SERVER_PASS }}
         run: |
+          curl -fsSL https://tailscale.com | sh
+          sudo tailscale up --authkey=${{ secrets.TAILSCALE_AUTHKEY }} --hostname=opencode-server
           env -u RUNNER_TRACKING_ID setsid nohup opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
-          sleep 5
-          env -u RUNNER_TRACKING_ID setsid nohup cloudflared tunnel run --token ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }} >/tmp/cf.log 2>&1 &
           bash scripts/opencode-watchdog.sh protect || true
           sleep 5
-          echo "CLOUDFLARE NAMED TUNNEL STARTED (PORT 4096)"
+          echo "=========================================="
+          echo "OPEN THIS LINK IN OPENCODE APP:"
+          echo "http://$(tailscale ip -4):4096"
+          echo "=========================================="
 
 
       - name: Keep Server Running (5.5 Hours)
