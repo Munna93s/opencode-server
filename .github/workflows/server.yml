@@ -59,22 +59,14 @@ jobs:
       - name: Start Server & Show Link
         env:
           OPENCODE_SERVER_PASSWORD: ${{ secrets.SERVER_PASS }}
-        run: |
-        # Own session + no RUNNER_TRACKING_ID: job/step cleanup cannot take
-        # the control plane down when a heavy local job (ComfyUI) is running.
-          env -u RUNNER_TRACKING_ID setsid nohup \
-          opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
+              run: |
+        env -u RUNNER_TRACKING_ID setsid nohup opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
         sleep 5
-          env -u RUNNER_TRACKING_ID setsid nohup \
-          cloudflared tunnel run --token ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }} >/tmp/cf.log 2>&1 &
-
-        # OOM priority: server/tunnel/runner survive, heavy jobs die first.
+        env -u RUNNER_TRACKING_ID setsid nohup cloudflared tunnel run --token ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }} >/tmp/cf.log 2>&1 &
         bash scripts/opencode-watchdog.sh protect || true
-
         sleep 5
-        echo "=========================================="
         echo "CLOUDFLARE NAMED TUNNEL STARTED (PORT 4096)"
-        echo "=========================================="
+
 
       - name: Keep Server Running (5.5 Hours)
         run: sleep 19800
