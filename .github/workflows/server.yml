@@ -62,10 +62,10 @@ jobs:
         run: |
         # Own session + no RUNNER_TRACKING_ID: job/step cleanup cannot take
         # the control plane down when a heavy local job (ComfyUI) is running.
-        env -u RUNNER_TRACKING_ID setsid nohup \
+          env -u RUNNER_TRACKING_ID setsid nohup \
           opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
         sleep 5
-        env -u RUNNER_TRACKING_ID setsid nohup \
+          env -u RUNNER_TRACKING_ID setsid nohup \
           cloudflared tunnel run --token ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }} >/tmp/cf.log 2>&1 &
 
         # OOM priority: server/tunnel/runner survive, heavy jobs die first.
