@@ -42,6 +42,34 @@ wait_health() {
   return 1
 }
 
+start_tunnel() {
+  if ! command -v cloudflared >/dev/null 2>&1; then
+    echo "cloudflared not installed; skipping tunnel" >&2
+    return 0
+  fi
+  # Reuse an existing tunnel for this port instead of piling up processes.
+  if [[ -f "$URL_FILE" ]] && pgrep -f "cloudflared tunnel --url http://127.0.0.1:$PORT" >/dev/null 2>&1; then
+    echo "Tunnel: $(cat "$URL_FILE")"
+    return 0
+  fi
+  pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT" 2>/dev/null || true
+  # setsid detaches cloudflared from this shell's process group. Without it the
+  # tunnel gets SIGTERM as soon as the invoking command/script exits.
+  setsid nohup cloudflared tunnel --url "http://127.0.0.1:$PORT" \
+    > "$LOG_DIR/hindi_dub_tunnel.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 40); do
+    url="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG_DIR/hindi_dub_tunnel.log" | head -1 || true)"
+    if [[ -n "$url" ]]; then
+      echo "$url" > "$URL_FILE"
+      echo "Tunnel: $url"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Tunnel URL not found yet; check $LOG_DIR/hindi_dub_tunnel.log" >&2
+  return 1
+}
+
 start() {
   local tunnel=0
   while [[ $# -gt 0 ]]; do
@@ -55,6 +83,8 @@ start() {
   if is_running; then
     echo "Already running (pid $(cat "$PID_FILE")) on port $PORT"
     [[ -f "$URL_FILE" ]] && echo "URL: $(cat "$URL_FILE")"
+    # `start --tunnel` on a running app must still create the tunnel.
+    [[ "$tunnel" == "1" ]] && start_tunnel
     return 0
   fi
 
@@ -85,23 +115,7 @@ start() {
   echo "OK: http://127.0.0.1:$PORT"
 
   if [[ "$tunnel" == "1" ]]; then
-    if ! command -v cloudflared >/dev/null 2>&1; then
-      echo "cloudflared not installed; skipping tunnel" >&2
-      return 0
-    fi
-    pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT" 2>/dev/null || true
-    nohup cloudflared tunnel --url "http://127.0.0.1:$PORT" \
-      > "$LOG_DIR/hindi_dub_tunnel.log" 2>&1 &
-    for _ in $(seq 1 40); do
-      url="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' "$LOG_DIR/hindi_dub_tunnel.log" | head -1 || true)"
-      if [[ -n "$url" ]]; then
-        echo "$url" > "$URL_FILE"
-        echo "Tunnel: $url"
-        return 0
-      fi
-      sleep 1
-    done
-    echo "Tunnel URL not found yet; check $LOG_DIR/hindi_dub_tunnel.log" >&2
+    start_tunnel
   fi
 }
 
