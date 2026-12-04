@@ -1,0 +1,32 @@
+# Free Hindi dubbing app (app/) — installed into venvs/dubbing by
+# scripts/install_dubbing.sh. Never install these into the system Python.
+#
+#   WITH_DUBBING=1 bash setup.sh
+#   hindi-dub start --tunnel
+#
+# Everything is free and needs no account, key or paid API.
+
+open-dubbing            # Apache-2.0 dubbing pipeline (demucs + pyannote + whisper + NLLB)
+faster-whisper          # MIT, pulled in by open-dubbing
+yt-dlp                  # link input (YouTube / Instagram / ...)
+# open-dubbing pins edge-tts==6.1.12, which Microsoft now rejects with HTTP 403
+# (missing Sec-MS-GEC token). 7.x is API compatible and is installed afterwards
+# by scripts/install_dubbing.sh on purpose — do not downgrade.
+edge-tts>=7.4.2
+fastapi
+uvicorn
+python-multipart
+matplotlib
+huggingface_hub
+
+# CPU-only torch (the default wheel pulls CUDA and fails on this VM).
+# Installed from https://download.pytorch.org/whl/cpu
+torch==2.7.0+cpu
+torchaudio==2.7.0+cpu
+
+# Models (downloaded, not pip packages):
+#   Systran/faster-whisper-medium                          ~1.5 GB
+#   facebook/nllb-200-distilled-600M                        ~2.4 GB  (*.bin only)
+#   audeering/wav2vec2-large-robust-24-ft-age-gender         ~1.2 GB
+#   pyannote segmentation-3.0 + wespeaker embedding          ~33 MB  (ModelScope mirror)
+#   demucs htdemucs                                          ~300 MB (torch hub)

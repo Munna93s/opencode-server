@@ -58,6 +58,18 @@ if [ -x "$SCRIPT_DIR/scripts/opencode-watchdog.sh" ] && ! pgrep -f "scripts/open
 fi
 "$SCRIPT_DIR/scripts/opencode-watchdog.sh" protect 2>/dev/null || true
 
+# --- Hindi dubbing app (app/ + skills/hindi-dubber) ---
+# The command alias is always installed. The ~5 GB models + isolated venv are
+# only downloaded when explicitly requested:
+#   WITH_DUBBING=1 bash setup.sh
+# Then: hindi-dub start --tunnel
+chmod +x "$SCRIPT_DIR/scripts/hindi_dub.sh" "$SCRIPT_DIR/scripts/install_dubbing.sh" 2>/dev/null || true
+ln -sf "$SCRIPT_DIR/scripts/hindi_dub.sh" "$HOME/.local/bin/hindi-dub" 2>/dev/null || true
+if [ "${WITH_DUBBING:-0}" = "1" ]; then
+  bash "$SCRIPT_DIR/scripts/install_dubbing.sh" --with-models \
+    || echo "WARNING: hindi dubbing install failed" >&2
+fi
+
 echo "==> Essential OpenCode bootstrap complete (config/skills/watchers/permissions)."
 # Skip heavy full restore in ephemeral CI/server boot; essentials above are enough.
 exit 0

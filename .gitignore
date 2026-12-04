@@ -38,6 +38,11 @@
 /tools/local-uncensored-chat/chat_data/
 /tools/local-uncensored-chat/logs/
 
+# Hindi dubbing app: 5 GB venv, downloaded models and job data stay local
+/venvs/
+/models/
+/data/
+
 # Python / cache noise
 __pycache__/
 *.py[cod]

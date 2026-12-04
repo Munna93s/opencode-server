@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindi Dubber — free dubbing studio</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#141822; --panel2:#1b2030; --line:#272e3f;
+    --text:#e8ecf5; --muted:#8e99b0; --accent:#ffb547; --accent2:#7c5cff;
+    --ok:#39d98a; --bad:#ff5c7a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#1e1836 0%,var(--bg) 55%);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;font-size:15px}
+  a{color:var(--accent)}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);
+    background:rgba(11,13,18,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:grid;place-items:center;font-size:19px}
+  header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+  header .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .spacer{flex:1}
+  .badge{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.free{color:var(--ok);border-color:#1e5b3c;background:#0f2a1e}
+  main{max-width:1240px;margin:0 auto;padding:22px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0;
+    padding:14px 16px;border-bottom:1px solid var(--line)}
+  .pad{padding:16px}
+  /* upload */
+  .drop{border:1.5px dashed #34405a;border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;
+    transition:.15s;background:#101521}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#181a24}
+  .drop b{display:block;margin-bottom:4px}
+  .drop small{color:var(--muted)}
+  .row{display:flex;gap:8px}
+  input[type=text],input[type=url],select,textarea{
+    width:100%;background:#0e1219;border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+  textarea{resize:vertical;min-height:64px;line-height:1.45}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;
+    padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{background:#252c3d}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#ff8a3d);color:#1a1206;border:none}
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .mt{margin-top:12px}.mts{margin-top:8px}
+  .muted{color:var(--muted)}.small{font-size:12.5px}
+  /* jobs list */
+  .jobs{max-height:52vh;overflow:auto}
+  .job{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid #1d2331;cursor:pointer}
+  .job:hover{background:#171c28}
+  .job.active{background:#1c2233;box-shadow:inset 3px 0 0 var(--accent)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+  .dot.done{background:var(--ok)}.dot.running{background:var(--accent);animation:pulse 1.2s infinite}
+  .dot.failed{background:var(--bad)}.dot.queued{background:#5a6a8f}
+  @keyframes pulse{50%{opacity:.35}}
+  .job .t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+  /* progress */
+  .bar{height:9px;border-radius:999px;background:#0d1118;border:1px solid var(--line);overflow:hidden}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));
+    width:0;transition:width .5s ease;border-radius:999px}
+  .steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .step{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+  .step.on{color:#1a1206;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .step.past{color:var(--ok);border-color:#1e5b3c}
+  /* video */
+  video{width:100%;border-radius:12px;background:#000;display:block;max-height:52vh}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  /* speakers */
+  .spk{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #1d2331}
+  .spk:last-child{border:none}
+  .spk .n{font-weight:650;font-size:13.5px}
+  .spk .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .pill{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+  .pill.male{color:#7fb0ff;border-color:#254a7a}.pill.female{color:#ff9ec4;border-color:#6d2846}
+  .pill.child{color:#ffd166;border-color:#6b5320}
+  /* lines */
+  .line{display:grid;grid-template-columns:72px minmax(0,1fr) 150px;gap:12px;padding:12px 0;border-bottom:1px solid #1d2331}
+  @media(max-width:760px){.line{grid-template-columns:60px minmax(0,1fr)}.line .v{grid-column:1/-1}}
+  .line:last-child{border:none}
+  .line .tm{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:6px}
+  .line .en{font-size:12.5px;color:var(--muted);margin-bottom:6px;line-height:1.4}
+  .line .hi{width:100%;min-height:52px}
+  .line.review .hi{border-color:#7a5a1f;box-shadow:0 0 0 1px #7a5a1f inset}
+  .warn{font-size:11px;color:var(--accent);margin-top:4px}
+  .scroll{max-height:60vh;overflow:auto}
+  /* voices */
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .vcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .vcard b{font-size:13.5px;display:block}
+  .vcard .tag{font-size:11px;color:var(--muted);margin:3px 0 9px}
+  .empty{padding:36px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20283a;border:1px solid var(--line);
+    color:var(--text);padding:11px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  .toast.show{opacity:1}
+  .toast.err{border-color:#7a2b3d;background:#2a1520}
+  .hidden{display:none!important}
+  .tabs{display:flex;gap:4px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tab{border:none;background:transparent;color:var(--muted);padding:7px 12px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px}
+  .tab.on{background:var(--panel2);color:var(--text);font-weight:650}
+  .kv{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:12px}
+  .kv b{color:var(--text);font-weight:650}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎙️</div>
+  <div>
+    <h1>Hindi Dubber</h1>
+    <div class="sub">Koi bhi bhasha → Hindi dub · speaker-wise voices · music intact</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge free">100% free</span>
+  <span class="badge" id="stat">—</span>
+</header>
+
+<main>
+  <!-- LEFT -->
+  <div>
+    <div class="panel">
+      <h2>Naya dub banao</h2>
+      <div class="pad">
+        <div class="drop" id="drop">
+          <b>Video yahan chhodo</b>
+          <small>ya click karke file chuno (mp4, mkv, mov)</small>
+          <input type="file" id="file" class="hidden" accept="video/*,audio/*">
+        </div>
+        <div id="picked" class="small muted mt">Koi file nahi chuni</div>
+        <div class="row mt">
+          <input type="url" id="url" placeholder="ya video ka link (YouTube / Instagram)">
+        </div>
+        <div class="mt">
+          <select id="lang" title="Video ki original bhasha">
+            <option value="auto">Auto-detect — koi bhi bhasha</option>
+          </select>
+        </div>
+        <div class="mt">
+          <input type="text" id="title" placeholder="Naam (optional)">
+        </div>
+        <button class="btn primary mt" style="width:100%" id="go">Dub shuru karo</button>
+        <div class="small muted mt">Pehli baar 2-3 min lagta hai (models load hote hain).</div>
+      </div>
+    </div>
+
+    <div class="panel mt">
+      <h2>Jobs</h2>
+      <div class="jobs" id="jobs"><div class="empty">Abhi koi job nahi</div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="panel" id="detail">
+    <div class="empty">
+      <div style="font-size:38px;margin-bottom:10px">🎬</div>
+      File ya link do, phir yahan progress, video aur har line ka control milega.
+      <div class="small" style="margin-top:8px">Har character ki alag awaaz · gaali/strong words waisi hi rehti hain</div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+let VOICES = [];
+let LANGS = [];
+let current = null;
+let pollTimer = null;
+let dirty = false;
+
+function toast(msg, err=false){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (err?' err':'');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.className='toast', 3600);
+}
+function esc(s){ return (s??'').toString().replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function mmss(t){ if(!t && t!==0) return '—'; t=Math.max(0,t); return `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`; }
+function voiceLabel(id){ const v = VOICES.find(v=>v.id===id); return v? v.label : (id||'—'); }
+function langLabel(code){ if(!code || code==='auto') return 'Auto'; const l = LANGS.find(l=>l.code===code); return l? l.label : code.toUpperCase(); }
+function voiceOptions(sel){
+  return VOICES.map(v=>`<option value="${v.id}" ${v.id===sel?'selected':''}>${esc(v.label)}</option>`).join('');
+}
+
+async function api(path, opts={}){
+  const res = await fetch(path, opts);
+  if(!res.ok){
+    let msg = res.statusText;
+    try{ const j = await res.json(); msg = j.detail || msg; }catch(e){}
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
+/* ---------- upload ---------- */
+let pickedFile = null;
+const drop = $('#drop'), fileInput = $('#file');
+drop.onclick = ()=> fileInput.click();
+drop.ondragover = e=>{ e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = ()=> drop.classList.remove('over');
+drop.ondrop = e=>{
+  e.preventDefault(); drop.classList.remove('over');
+  if(e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+};
+fileInput.onchange = ()=> { if(fileInput.files.length) setFile(fileInput.files[0]); };
+function setFile(f){
+  pickedFile = f;
+  $('#picked').textContent = `${f.name} · ${(f.size/1048576).toFixed(1)} MB`;
+  $('#picked').style.color = 'var(--text)';
+  $('#url').value = '';
+}
+
+$('#go').onclick = async ()=>{
+  const url = $('#url').value.trim();
+  const title = $('#title').value.trim();
+  if(!pickedFile && !url){ toast('File ya link do', true); return; }
+  const fd = new FormData();
+  if(pickedFile) fd.append('file', pickedFile);
+  if(url) fd.append('url', url);
+  if(title) fd.append('title', title);
+  const language = $('#lang').value || 'auto';
+  fd.append('language', language);
+  $('#go').disabled = true;
+  $('#go').textContent = 'Bhej rahe hain…';
+  try{
+    const job = await api('/api/jobs', {method:'POST', body: fd});
+    pickedFile = null; fileInput.value=''; $('#picked').textContent='Koi file nahi chuni';
+    $('#url').value=''; $('#title').value='';
+    toast('Job queue me daal diya');
+    selectJob(job.id);
+    refreshJobs();
+  }catch(e){ toast(e.message, true); }
+  finally{ $('#go').disabled=false; $('#go').textContent='Dub shuru karo'; }
+};
+
+/* ---------- jobs ---------- */
+async function refreshJobs(){
+  try{
+    const {jobs} = await api('/api/jobs');
+    const box = $('#jobs');
+    if(!jobs.length){ box.innerHTML = '<div class="empty">Abhi koi job nahi</div>'; }
+    else{
+      box.innerHTML = jobs.map(j=>`
+        <div class="job ${current&&current.id===j.id?'active':''}" data-id="${j.id}">
+          <span class="dot ${j.status}"></span>
+          <div style="min-width:0">
+            <div class="t">${esc(j.title)}</div>
+            <div class="m">${j.status==='running'?esc(j.stage_label):esc(statusText(j))}${j.duration?` · ${mmss(j.duration)}`:''}</div>
+          </div>
+        </div>`).join('');
+      $$('.job').forEach(el=> el.onclick = ()=> selectJob(el.dataset.id));
+    }
+    try{
+      const s = await api('/api/stats');
+      $('#stat').textContent = `${s.total} jobs · ${s.minutes} min`;
+    }catch(e){}
+  }catch(e){}
+}
+function statusText(j){
+  if(j.status==='done') return 'Taiyar';
+  if(j.status==='failed') return 'Fail';
+  if(j.status==='cancelled') return 'Cancel';
+  if(j.status==='queued') return 'Queue';
+  return j.stage_label || j.status;
+}
+
+function selectJob(id){
+  dirty = false;
+  current = {id};
+  loadJob(id);
+  refreshJobs();
+}
+
+async function loadJob(id){
+  clearTimeout(pollTimer);
+  try{
+    const job = await api('/api/jobs/'+id);
+    current = job;
+    renderJob(job);
+    if(['queued','running'].includes(job.status)) pollTimer = setTimeout(()=>loadJob(id), 2000);
+  }catch(e){ toast(e.message, true); }
+}
+
+const STEPS = ['download','detect','prepare','stt','translate','voices','tts','mix','render'];
+const STEP_NAMES = {download:'Link',detect:'Bhasha',prepare:'Audio',stt:'Sunna',translate:'Translate',voices:'Awaaz',tts:'Bolna',mix:'Mix',render:'Video'};
+
+function renderJob(job){
+  const box = $('#detail');
+  const running = job.status==='running' || job.status==='queued';
+  const steps = STEPS.filter(s=> s!=='download' || job.source_type==='url');
+  const activeIdx = steps.indexOf(job.stage);
+
+  const head = `
+    <div class="pad" style="border-bottom:1px solid var(--line)">
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div style="min-width:0;flex:1">
+          <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(job.title)}</div>
+          <div class="small muted" style="margin-top:3px">${esc(job.message||'')}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          ${running?`<button class="btn sm" id="cancel">Cancel</button>`:''}
+          <button class="btn sm" id="del">Delete</button>
+        </div>
+      </div>
+      <div class="bar mt"><i style="width:${job.progress}%"></i></div>
+      <div class="steps">
+        ${steps.map((s,i)=>`<span class="step ${s===job.stage?'on':(activeIdx>=0&&i<activeIdx?'past':'')}">${STEP_NAMES[s]}</span>`).join('')}
+      </div>
+      <div class="kv">
+        <span>Status <b>${esc(statusText(job))}</b></span>
+        ${job.duration?`<span>Lambai <b>${mmss(job.duration)}</b></span>`:''}
+        ${job.elapsed?`<span>Time <b>${mmss(job.elapsed)}</b></span>`:''}
+        ${job.lines?`<span>Lines <b>${job.lines}</b></span>`:''}
+        ${job.review_lines?`<span style="color:var(--accent)">Check karo <b>${job.review_lines}</b></span>`:''}
+        ${job.speakers&&job.speakers.length?`<span>Speakers <b>${job.speakers.length}</b></span>`:''}
+        ${job.source_language?`<span>Bhasha <b>${esc(langLabel(job.source_language))}</b></span>`:''}
+      </div>
+      ${job.error?`<div class="mt small" style="color:var(--bad);white-space:pre-wrap">${esc(job.error)}</div>`:''}
+    </div>`;
+
+  let body = '';
+  if(job.status==='done' && job.has_video){
+    body = `
+      <div class="tabs">
+        <button class="tab on" data-tab="video">Video</button>
+        <button class="tab" data-tab="voices">Awaaz</button>
+        <button class="tab" data-tab="lines">Lines</button>
+      </div>
+      <div class="pad" id="tab-video">
+        <video id="player" controls preload="metadata" src="/api/jobs/${job.id}/media/video?v=${job.updated}"></video>
+        <div class="toolbar">
+          <a class="btn primary" href="/api/jobs/${job.id}/media/video?download=1">⬇ Video download</a>
+          <a class="btn" href="/api/jobs/${job.id}/media/audio?download=1">⬇ Audio (mp3)</a>
+          <a class="btn ghost" href="/api/jobs/${job.id}/media/srt?download=1">⬇ Subtitles</a>
+        </div>
+        <div class="small muted mt">Original music/SFX bana hua hai, sirf awaaz Hindi me badli hai.</div>
+      </div>
+      <div class="pad hidden" id="tab-voices"></div>
+      <div class="pad hidden" id="tab-lines">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn primary sm" id="save">Save + dobara banao</button>
+          <span class="small muted" style="align-self:center">Text ya awaaz badlo, phir save karo.</span>
+        </div>
+        <div class="scroll" id="lines"></div>
+      </div>`;
+  }else if(job.status==='failed'){
+    body = `<div class="empty">Job fail hua.<div class="small" style="margin-top:8px">${esc(job.error||'')}</div></div>`;
+  }else{
+    body = `<div class="empty">
+      <div class="spinner" style="font-size:32px;margin-bottom:8px">⏳</div>
+      ${esc(job.message||'Kaam chal raha hai')}
+      <div class="small" style="margin-top:8px">${job.progress}% · page khula rakho</div>
+    </div>`;
+  }
+
+  box.innerHTML = head + body;
+
+  $('#cancel') && ($('#cancel').onclick = async ()=>{
+    if(!confirm('Cancel karna hai?')) return;
+    try{ await api(`/api/jobs/${job.id}/cancel`, {method:'POST'}); toast('Cancel request bheji'); }catch(e){ toast(e.message,true); }
+  });
+  $('#del') && ($('#del').onclick = async ()=>{
+    if(!confirm('Job aur uski files delete hain?')) return;
+    try{ await api('/api/jobs/'+job.id, {method:'DELETE'}); current=null; $('#detail').innerHTML='<div class="empty">Job delete ho gaya</div>'; refreshJobs(); }catch(e){ toast(e.message,true); }
+  });
+
+  if(job.status==='done'){
+    $$('.tab').forEach(t=> t.onclick = ()=>{
+      $$('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+      ['video','voices','lines'].forEach(k=> $('#tab-'+k).classList.toggle('hidden', k!==t.dataset.tab));
+      if(t.dataset.tab==='voices') loadVoices(job);
+      if(t.dataset.tab==='lines') loadLines(job);
+    });
+  }
+}
+
+async function loadVoices(job){
+  const box = $('#tab-voices');
+  if(!job.speakers || !job.speakers.length){ box.innerHTML = '<div class="empty">Speaker info nahi mila</div>'; return; }
+  box.innerHTML = job.speakers.map(s=>{
+    const age = (s.age!==null && s.age!==undefined) ? `${Math.round(s.age)} saal` : '';
+    const kind = s.age!==null && s.age!==undefined && s.age < 16 ? 'child' : (s.gender||'').toLowerCase();
+    return `<div class="spk">
+      <div>
+        <div class="n">${esc(s.id.replace('SPEAKER_','Speaker '))}
+          <span class="pill ${kind}">${esc(s.gender||'?')}</span>
+          ${age?`<span class="pill">${age}</span>`:''}
+        </div>
+        <div class="d">${s.lines} line${s.lines===1?'':'s'} · awaaz: ${esc(voiceLabel(s.voice))}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn sm" onclick="playUrl('/api/jobs/${job.id}/speaker/${encodeURIComponent(s.id)}')">🔊 Original</button>
+        <button class="btn sm" onclick="playUrl('/api/voice-sample/${encodeURIComponent(s.voice)}')">🎙️ Hindi</button>
+      </div>
+    </div>`;
+  }).join('') + `<div class="small muted mt">Har speaker ki awaaz badalni ho to "Lines" tab me uski voice badal do.</div>`;
+}
+
+let playing = null;
+function playUrl(url){
+  if(playing){ playing.pause(); playing = null; }
+  playing = new Audio(url);
+  playing.play().catch(()=> toast('Audio nahi chala', true));
+}
+
+async function loadLines(job){
+  const box = $('#lines');
+  box.innerHTML = '<div class="empty">Lines load ho rahi hain…</div>';
+  try{
+    const {utterances, ready} = await api(`/api/jobs/${job.id}/utterances`);
+    if(!ready || !utterances.length){ box.innerHTML = '<div class="empty">Lines nahi mili</div>'; return; }
+    box.innerHTML = utterances.map(u=>`
+      <div class="line ${u.review?'review':''}" data-id="${u.id}">
+        <div class="tm">${mmss(u.start)}<br><span style="opacity:.6">${mmss(u.end)}</span></div>
+        <div>
+          <div class="en">${esc(u.text)}</div>
+          <textarea class="hi" data-field="text">${esc(u.translated_text)}</textarea>
+          ${u.review?`<div class="warn">Strong word ho sakta hai — check kar lo</div>`:''}
+        </div>
+        <div class="v">
+          <select data-field="voice">${voiceOptions(u.assigned_voice)}</select>
+          <div class="small muted" style="margin-top:4px">${esc(u.speaker_id||'')}</div>
+        </div>
+      </div>`).join('');
+    $$('#lines textarea, #lines select').forEach(el=> el.oninput = ()=> dirty = true);
+
+    $('#save').onclick = async ()=>{
+      const items = $$('#lines .line').map(el=>({
+        id: Number(el.dataset.id),
+        translated_text: $('[data-field=text]', el).value,
+        assigned_voice: $('[data-field=voice]', el).value,
+      }));
+      try{
+        const res = await api(`/api/jobs/${job.id}/utterances`, {
+          method:'PUT', headers:{'content-type':'application/json'}, body: JSON.stringify({items})
+        });
+        if(!res.changed){ toast('Kuch badla nahi'); return; }
+        toast(`${res.changed} line badli, dobara bana rahe hain`);
+        dirty = false;
+        await api(`/api/jobs/${job.id}/render`, {method:'POST'});
+        loadJob(job.id); refreshJobs();
+      }catch(e){ toast(e.message, true); }
+    };
+  }catch(e){ box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* ---------- voice studio ---------- */
+async function loadVoiceStudio(){
+  VOICES = (await api('/api/voices')).voices;
+  const el = document.createElement('div');
+  el.className = 'panel mt';
+  el.innerHTML = `<h2>Awaaz library (Hindi)</h2>
+    <div class="pad"><div class="vgrid">${VOICES.map(v=>`
+      <div class="vcard">
+        <b>${esc(v.label)}</b>
+        <div class="tag">${v.gender} · ${v.kind.replace('_',' ')}</div>
+        <button class="btn sm" onclick="playUrl('/api/voice-sample/${v.id}')">▶ Sunno</button>
+      </div>`).join('')}</div>
+      <div class="small muted mt">2 asli Hindi awaazein (Madhur + Swara) se 12 variants banaye gaye hain — pitch badal ke. Bachche ki awaaz bhi isi se.</div>
+    </div>`;
+  document.querySelector('main > div:first-child').appendChild(el);
+}
+
+async function loadLanguages(){
+  try{
+    const data = await api('/api/languages');
+    LANGS = data.languages;
+    const sel = $('#lang');
+    sel.innerHTML = LANGS.map(l=>`<option value="${l.code}">${esc(l.label)}</option>`).join('');
+    sel.value = 'auto';
+  }catch(e){}
+}
+
+(async function(){
+  try{ VOICES = (await api('/api/voices')).voices; }catch(e){}
+  await loadLanguages();
+  await refreshJobs();
+  await loadVoiceStudio();
+  setInterval(refreshJobs, 5000);
+  window.onbeforeunload = ()=> dirty ? 'Lines save nahi hui hain' : undefined;
+})();
+</script>
+</body>
+</html>

@@ -303,3 +303,11 @@ instagram-growth-os==1.0.1
 # The GGUF (gemma2-2b-local, ~1.7 GB) is imported into the existing Ollama
 # store and stays local under /tmp/opencode/USB-Uncensored-LLM/ — never commit
 # model binaries. See scripts/start-local-chat.sh (localhost:3333 only).
+
+# --- Free Hindi dubbing app (added 2026-12-04) ---
+# app/ (FastAPI + open-dubbing) and scripts/install_dubbing.sh install into the
+# isolated venvs/dubbing Python 3.11 venv, NOT into system pip. Full list and
+# the edge-tts 7.x / NLLB *.bin notes: requirements-dubbing.txt.
+# One-time: bash scripts/install_dubbing.sh --with-models   (or WITH_DUBBING=1 bash setup.sh)
+# Run:      hindi-dub start --tunnel                        (http://127.0.0.1:8410)
+# Venv, models and data/jobs stay local and are gitignored — never push media.
