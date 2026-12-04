@@ -39,12 +39,38 @@ jobs:
             && echo "Push auth check: OK" \
             || echo "WARNING: push auth check failed; verify GH_PAT secret."
 
+      - name: Cache Hindi dubbing models (~6.5 GB)
+        uses: actions/cache@v4
+        with:
+          # Whisper-medium + NLLB-600M + age/gender + pyannote. Cold download is
+          # ~5 GB from HuggingFace/ModelScope; on a warm cache setup.sh skips it.
+          path: |
+            ~/.cache/huggingface
+            models/pyannote
+          key: dubbing-models-v1
+
       - name: Restore Environment (setup.sh)
+        env:
+          # Installs the free dubbing stack (venv + models) and starts the app on
+          # 127.0.0.1:8410 with its own Cloudflare tunnel, so it survives restarts.
+          WITH_DUBBING: "1"
         run: |
           chmod +x setup.sh
           # Full restore is best-effort: a missing external apt repo must not
           # prevent the server from starting. The next step verifies essentials.
           bash setup.sh || echo "setup.sh returned non-zero; continuing with fallback checks."
+
+      - name: Show Hindi dubbing app status
+        run: |
+          for _ in $(seq 1 40); do
+            if curl -fsS --max-time 3 http://127.0.0.1:8410/api/health >/dev/null 2>&1; then
+              echo "HINDI DUBBER: http://127.0.0.1:8410  |  $(cat /tmp/opencode/hindi_dub_url.txt 2>/dev/null || echo 'no tunnel url')"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "WARNING: hindi dubber not healthy yet; watchdog will keep retrying"
+          tail -n 20 /tmp/opencode/hindi_dub.log 2>/dev/null || true
 
       - name: Verify / Fallback Tools
         run: |
@@ -52,6 +78,12 @@ jobs:
           python3 -m pip --version >/dev/null 2>&1 || sudo apt-get install -y python3-pip
           command -v opencode >/dev/null || sudo npm install -g @opencode/cli
           sudo rm -f /usr/local/bin/cloudflared && wget -qO /tmp/cf.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb && sudo dpkg -i /tmp/cf.deb
+          # cloudflared only exists from this point on, so (re)attach the dubber
+          # tunnel now. On a running app this only creates the tunnel.
+          if [ -x venvs/dubbing/bin/python ]; then
+            bash scripts/hindi_dub.sh start --tunnel || true
+            echo "HINDI DUBBER LINK: $(cat /tmp/opencode/hindi_dub_url.txt 2>/dev/null || echo 'pending')"
+          fi
 
 
 

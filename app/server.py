@@ -52,6 +52,9 @@ def voices():
 
 # ISO 639-3 source codes that both Whisper and NLLB understand. "auto" asks
 # Whisper to detect the spoken language itself.
+# Source codes as NLLB spells them (FLORES-200). Whisper's ISO-639-3 output
+# is mapped to these in app/engine.py::NLLB_ALIASES (ara->arb, fas->pes, ...).
+# Hindi is not offered as a source: Hindi -> Hindi is a no-op.
 LANGUAGES = [
     {"code": "auto", "label": "Auto-detect (koi bhi bhasha)"},
     {"code": "eng", "label": "English"},
@@ -62,18 +65,18 @@ LANGUAGES = [
     {"code": "ita", "label": "Italian"},
     {"code": "rus", "label": "Russian"},
     {"code": "ukr", "label": "Ukrainian"},
-    {"code": "ara", "label": "Arabic"},
-    {"code": "fas", "label": "Persian"},
+    {"code": "arb", "label": "Arabic"},
+    {"code": "pes", "label": "Persian"},
     {"code": "tur", "label": "Turkish"},
     {"code": "heb", "label": "Hebrew"},
     {"code": "zho", "label": "Chinese"},
     {"code": "jpn", "label": "Japanese"},
     {"code": "kor", "label": "Korean"},
     {"code": "ind", "label": "Indonesian"},
-    {"code": "msa", "label": "Malay"},
+    {"code": "zsm", "label": "Malay"},
     {"code": "tha", "label": "Thai"},
     {"code": "vie", "label": "Vietnamese"},
-    {"code": "fil", "label": "Filipino"},
+    {"code": "tgl", "label": "Filipino"},
     {"code": "nld", "label": "Dutch"},
     {"code": "pol", "label": "Polish"},
     {"code": "ron", "label": "Romanian"},
@@ -82,7 +85,6 @@ LANGUAGES = [
     {"code": "dan", "label": "Danish"},
     {"code": "fin", "label": "Finnish"},
     {"code": "ell", "label": "Greek"},
-    {"code": "hin", "label": "Hindi"},
     {"code": "ben", "label": "Bengali"},
     {"code": "tam", "label": "Tamil"},
     {"code": "tel", "label": "Telugu"},
@@ -92,9 +94,9 @@ LANGUAGES = [
     {"code": "guj", "label": "Gujarati"},
     {"code": "pan", "label": "Punjabi"},
     {"code": "urd", "label": "Urdu"},
-    {"code": "nep", "label": "Nepali"},
+    {"code": "npi", "label": "Nepali"},
     {"code": "sin", "label": "Sinhala"},
-    {"code": "swa", "label": "Swahili"},
+    {"code": "swh", "label": "Swahili"},
 ]
 
 

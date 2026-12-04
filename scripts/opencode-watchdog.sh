@@ -118,6 +118,22 @@ ensure_image_watchers() {
   fi
 }
 
+ensure_dubbing_app() {
+  # The Hindi dubber is optional: only bring it back when it was installed.
+  # A healthy app is never touched, so a running dub job is not interrupted.
+  local root dub_port
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  dub_port="${DUB_APP_PORT:-8410}"
+  [ -x "$root/venvs/dubbing/bin/python" ] || return 0
+  if curl -fsS --max-time 5 "http://127.0.0.1:$dub_port/api/health" >/dev/null 2>&1; then
+    return 0
+  fi
+  log "hindi dubber is down; restarting it on port $dub_port"
+  setsid nohup env -u RUNNER_TRACKING_ID \
+    bash "$root/scripts/hindi_dub.sh" start --port "$dub_port" --tunnel \
+    >> "$LOG_DIR/hindi_dub-restart.log" 2>&1 &
+}
+
 start_server() {
   log "starting opencode serve on ${HOST}:${PORT}"
   # Own session + no runner tracking ID: GitHub step cleanup cannot kill it.
@@ -158,6 +174,7 @@ start_tunnel() {
 if [ "${1:-watch}" = "protect" ]; then
   protect_critical
   ensure_image_watchers
+  ensure_dubbing_app
   exit 0
 fi
 
@@ -167,6 +184,7 @@ while true; do
   # Re-apply after every restart (new PIDs), harmless when already protected.
   protect_critical
   ensure_image_watchers
+  ensure_dubbing_app
 
   if ! server_healthy; then
     log "opencode health check failed; restarting server"

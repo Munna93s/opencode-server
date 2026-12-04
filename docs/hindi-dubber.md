@@ -15,6 +15,24 @@ the open-source `open-dubbing` pipeline and only free components:
 
 No account, no API key, no paid API.
 
+## Auto-start and restart-proofing
+
+The app is part of the normal server boot:
+
+- `.github/workflows/server.yml` sets `WITH_DUBBING: "1"`, caches
+  `~/.cache/huggingface` + `models/pyannote` (`dubbing-models-v1`), then runs
+  `setup.sh`, so a fresh runner restores the ~5 GB models from cache instead of
+  downloading them again.
+- `setup.sh` starts the app with `hindi-dub start --tunnel` as soon as
+  `venvs/dubbing` exists — but only when it is not already healthy.
+- `scripts/opencode-watchdog.sh` gained `ensure_dubbing_app`: every 15 s it
+  checks `http://127.0.0.1:8410/api/health` and restarts a dead app plus its
+  tunnel. A healthy instance is never touched, so a running dub job is not
+  interrupted.
+
+Jobs survive restarts: `data/jobs/<id>/job.json` is re-read on boot, so finished
+outputs stay downloadable and a half-done job can be re-rendered.
+
 ## Quick start
 
 ```bash
@@ -61,9 +79,28 @@ app/
 ```
 
 Source language is resolved in `engine.py::_resolve_source_language`:
-`auto` calls `SpeechToText.detect_language()` (Whisper, ISO 639-3), then checks
-that NLLB supports `(source, hin)`, and the resolved code is stored on the job
-so a re-render does not detect again.
+`auto` samples three windows (12 %, 45 %, 78 % of the file) with Whisper and
+takes the majority vote, so intros/music cannot decide the language; the result
+is mapped through `NLLB_ALIASES` (`ara→arb`, `fas→pes`, `msa→zsm`, `nep→npi`,
+`swa→swh`, `fil→tgl`, …) and checked against NLLB's `(source, hin)` pairs. The
+resolved code is stored on the job so a re-render does not detect again.
+Hindi sources are rejected with a clear message.
+
+All 40 offered source languages map to a real NLLB code; the picker is
+validated by `tests/`-style checks against `get_language_pairs()`.
+
+## Verified behaviour
+
+Measured on this CPU-only VM (4 cores):
+
+| Check | Result |
+|---|---|
+| Music preserved | Original speech gaps −16.4 dBFS, dubbed gaps −17.7 dBFS, TTS-only stems −30.9 dBFS → music survives the mix |
+| Two speakers | 117 s episode → 2 clusters: Male 34.6 → `male_1`, Female 46.0 → `female_1`, 21 lines, no mixing |
+| Long video | 6 min 16 s / 39 MB concat of two episodes runs end-to-end and keeps the music bed |
+| Browser UI | Chromium (Playwright): upload, language picker, job start, video playback (HTTP 200), Lines tab edit → save → re-render |
+| All languages | 40/40 picker languages translate to Hindi (`ara→arb`, `nep→npi`, … included) |
+| Restart | `hindi-dub stop` → watchdog restored the app in ~6 s, all jobs and the 23 MB output still served |
 
 ## Bugs fixed after the first build
 
@@ -76,6 +113,14 @@ so a re-render does not detect again.
   could race and crash with `FileNotFoundError`. Temp names are now unique.
 - Source language was hard-coded to English; it is now auto-detected, with a
   manual picker in the UI and an `/api/languages` list.
+- Auto-detect only read the first 30 s and returned raw Whisper ISO codes, so
+  Arabic/Persian/Malay/Nepali/Swahili (`ara`, `fas`, `msa`, `nep`, `swa`) were
+  rejected even though NLLB supports them. Fixed with a 3-window majority vote
+  plus `NLLB_ALIASES`.
+- The page requested `/favicon.ico` and logged a 404; it now ships an inline
+  SVG icon.
+- A dubbing setup was lost on every server restart (no cache, `WITH_DUBBING`
+  unset). Fixed in the workflow, `setup.sh` and the watchdog.
 
 ## Limits
 

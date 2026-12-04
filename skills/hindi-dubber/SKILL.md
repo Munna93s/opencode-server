@@ -27,10 +27,17 @@ bash scripts/install_dubbing.sh --with-models
 Logs: `/tmp/opencode/hindi_dub.log` · PID: `/tmp/opencode/hindi_dub.pid` ·
 tunnel URL: `/tmp/opencode/hindi_dub_url.txt`.
 
+The app starts by itself after a server restart: `setup.sh` runs
+`hindi-dub start --tunnel` when `venvs/dubbing` exists, and
+`scripts/opencode-watchdog.sh` (`ensure_dubbing_app`) health-checks port 8410
+every 15 s and restarts the app + tunnel if it died. Jobs are re-read from
+`data/jobs/<id>/job.json`, so finished videos stay downloadable.
+
 ## What one job does
 
-1. `detect` — Whisper detects the spoken language (or use the language picker
-   in the UI to force one).
+1. `detect` — Whisper votes over three windows (12 %, 45 %, 78 %) to find the
+   spoken language, then maps Whisper's ISO code to NLLB's (`ara→arb`,
+   `nep→npi`, …). The UI picker forces a language; `auto` is the default.
 2. `prepare` — demucs splits vocals from background music; pyannote finds who
    speaks when (local models, no HF token).
 3. `stt` — faster-whisper transcribes every utterance.

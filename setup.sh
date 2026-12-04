@@ -8,7 +8,13 @@
 # =============================================================================
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+# `bash setup.sh --with-dubbing` is the shorthand for WITH_DUBBING=1.
+for _arg in "$@"; do
+  [ "$_arg" = "--with-dubbing" ] && export WITH_DUBBING=1
+done
+unset _arg
 
 # --- Essential bootstrap (always runs) ---
 # Full heavy restore below is intentionally skipped on CI/server boot to avoid
@@ -68,6 +74,18 @@ ln -sf "$SCRIPT_DIR/scripts/hindi_dub.sh" "$HOME/.local/bin/hindi-dub" 2>/dev/nu
 if [ "${WITH_DUBBING:-0}" = "1" ]; then
   bash "$SCRIPT_DIR/scripts/install_dubbing.sh" --with-models \
     || echo "WARNING: hindi dubbing install failed" >&2
+fi
+
+# Once installed, the dubber comes back on its own after every server restart.
+# A healthy instance is left alone so a running job is never interrupted.
+if [ -x "$SCRIPT_DIR/venvs/dubbing/bin/python" ]; then
+  if ! curl -fsS --max-time 5 "http://127.0.0.1:${DUB_APP_PORT:-8410}/api/health" >/dev/null 2>&1; then
+    mkdir -p /tmp/opencode
+    echo "==> starting Hindi dubber (hindi-dub start --tunnel)"
+    setsid nohup env -u RUNNER_TRACKING_ID \
+      bash "$SCRIPT_DIR/scripts/hindi_dub.sh" start --tunnel \
+      >> /tmp/opencode/hindi_dub-boot.log 2>&1 &
+  fi
 fi
 
 echo "==> Essential OpenCode bootstrap complete (config/skills/watchers/permissions)."

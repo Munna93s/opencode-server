@@ -17,8 +17,11 @@ Nothing here needs an account, a key or a paid API.
 from __future__ import annotations
 
 import os
+import subprocess
+import tempfile
 import threading
 import time
+from collections import Counter
 from typing import Callable, Dict, List, Optional, Sequence
 
 import torch
@@ -282,6 +285,40 @@ STAGE_PERCENT = {
     "done": 100,
 }
 
+# Whisper/ISO-639-3 codes that are spelled differently in NLLB (FLORES-200).
+# Without this, auto-detect returns e.g. "ara" and translation refuses even
+# though NLLB happily supports Arabic as "arb".
+NLLB_ALIASES = {
+    "ara": "arb",  # Arabic (Modern Standard)
+    "fas": "pes",  # Persian (Iranian)
+    "msa": "zsm",  # Malay (Standard)
+    "nep": "npi",  # Nepali
+    "swa": "swh",  # Swahili
+    "fil": "tgl",  # Filipino / Tagalog
+    "sqi": "als",  # Albanian
+    "pus": "pbt",  # Pashto
+    "nor": "nob",  # Norwegian
+    "aze": "azj",  # Azerbaijani
+    "kur": "kmr",  # Kurdish (Northern)
+    "uzb": "uzn",  # Uzbek
+    "hbs": "hrv",  # Serbo-Croatian -> Croatian
+}
+
+# Language names used only for friendly errors.
+LANGUAGE_NAMES = {
+    "eng": "English", "spa": "Spanish", "fra": "French", "deu": "German",
+    "por": "Portuguese", "ita": "Italian", "rus": "Russian", "ukr": "Ukrainian",
+    "arb": "Arabic", "pes": "Persian", "tur": "Turkish", "heb": "Hebrew",
+    "zho": "Chinese", "jpn": "Japanese", "kor": "Korean", "ind": "Indonesian",
+    "zsm": "Malay", "tha": "Thai", "vie": "Vietnamese", "tgl": "Filipino",
+    "nld": "Dutch", "pol": "Polish", "ron": "Romanian", "ces": "Czech",
+    "swe": "Swedish", "dan": "Danish", "fin": "Finnish", "ell": "Greek",
+    "hin": "Hindi", "ben": "Bengali", "tam": "Tamil", "tel": "Telugu",
+    "mal": "Malayalam", "kan": "Kannada", "mar": "Marathi", "guj": "Gujarati",
+    "pan": "Punjabi", "urd": "Urdu", "npi": "Nepali", "sin": "Sinhala",
+    "swh": "Swahili",
+}
+
 
 class HindiDubber:
     """Runs the open-dubbing pipeline with our free Hindi pieces."""
@@ -344,20 +381,87 @@ class HindiDubber:
         return self._translation
 
     # -- source language --------------------------------------------------
+    def _probe_duration(self) -> float:
+        try:
+            out = subprocess.run(
+                [
+                    "ffprobe", "-v", "error",
+                    "-show_entries", "format=duration",
+                    "-of", "csv=p=0", self.input_file,
+                ],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip()
+            return float(out)
+        except Exception:
+            return 0.0
+
+    def _sample_window(self, start: float, seconds: float) -> Optional[str]:
+        """Detect the language on a slice, so intro music cannot decide it."""
+        tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+        tmp.close()
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-loglevel", "error",
+                    "-ss", f"{start:.2f}", "-t", f"{seconds:.2f}",
+                    "-i", self.input_file, "-vn", "-ac", "1", "-ar", "16000",
+                    tmp.name,
+                ],
+                check=True, capture_output=True,
+            )
+            return self.stt.detect_language(tmp.name)
+        except Exception:
+            return None
+        finally:
+            try:
+                os.unlink(tmp.name)
+            except OSError:
+                pass
+
+    def _detect_source_language(self) -> str:
+        """Vote over three windows instead of trusting only the first 30 s."""
+        duration = self._probe_duration()
+        if duration <= 35:
+            return self.stt.detect_language(self.input_file)
+
+        votes: Counter = Counter()
+        for fraction in (0.12, 0.45, 0.78):
+            start = max(0.0, min(duration - 22.0, duration * fraction - 11.0))
+            code = self._sample_window(start, 22.0)
+            if code:
+                votes[NLLB_ALIASES.get(code, code)] += 1
+        if votes:
+            return votes.most_common(1)[0][0]
+        return self.stt.detect_language(self.input_file)
+
     def _resolve_source_language(self) -> str:
         """Manual code, ya Whisper se auto-detect + NLLB support check."""
         requested = (self.source_language or "auto").strip().lower()
         if requested in ("", "auto", "detect"):
             self._stage("detect", "Video ki bhasha pehchan rahe hain")
-            source = self.stt.detect_language(self.input_file)
+            try:
+                source = self._detect_source_language()
+            except Exception as exc:
+                raise RuntimeError(
+                    "Video ki bhasha detect nahi ho payi. Naya job banate waqt "
+                    "source language manually chuno."
+                ) from exc
         else:
             source = requested
+
+        source = NLLB_ALIASES.get(source, source)
+        name = LANGUAGE_NAMES.get(source, source.upper())
+        if source == "hin":
+            raise RuntimeError(
+                "Video pehle se Hindi me hai — ise Hindi me dub karne ki zarurat "
+                "nahi. Sirf doosri bhasha ki video daalo."
+            )
 
         pairs = self.translation.get_language_pairs()
         if (source, "hin") not in pairs:
             raise RuntimeError(
-                f"Is video ki bhasha ({source}) se Hindi dubbing support nahi hai. "
-                "Naya job banate waqt source language manually chuno."
+                f"'{name}' ({source}) se Hindi dubbing support nahi hai. "
+                "Source language manually chuno ya doosri video try karo."
             )
         self.resolved_source = source
         return source
@@ -383,7 +487,7 @@ class HindiDubber:
                 super().run_preprocessing()
 
             def run_speech_to_text(self):
-                outer._stage("stt", "English transcript aur speakers pehchan rahe hain")
+                outer._stage("stt", "Transcript aur speakers pehchan rahe hain")
                 super().run_speech_to_text()
 
             def run_translation(self):
