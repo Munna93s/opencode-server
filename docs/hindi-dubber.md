@@ -73,7 +73,7 @@ app/
   engine.py        open-dubbing wiring + language detect + slang-aware NLLB
   lexicon.py       English strong-language → Hindi pass, "needs review" flags
   tts_edge.py      Edge TTS Hindi voices + pitch-shift variants
-  voices.py        12-voice catalogue and per-speaker assignment
+  voices.py        16-voice catalogue and per-speaker assignment
   config.py        paths, model names, stage labels
   static/index.html  the whole UI (single file)
 ```
@@ -97,10 +97,10 @@ Measured on this CPU-only VM (4 cores):
 |---|---|
 | Music preserved | Original speech gaps −16.4 dBFS, dubbed gaps −17.7 dBFS, TTS-only stems −30.9 dBFS → music survives the mix |
 | Two speakers | 117 s episode → 2 clusters: Male 34.6 → `male_1`, Female 46.0 → `female_1`, 21 lines, no mixing |
-| Long video | 6 min 16 s / 39 MB concat of two episodes runs end-to-end and keeps the music bed |
+| Long video | 6 min 16 s / 39 MB (two episodes concatenated) → 74 lines, 10 speaker clusters, 10 distinct voices, output 375.8 s, finished in 23.7 min |
 | Browser UI | Chromium (Playwright): upload, language picker, job start, video playback (HTTP 200), Lines tab edit → save → re-render |
-| All languages | 40/40 picker languages translate to Hindi (`ara→arb`, `nep→npi`, … included) |
-| Restart | `hindi-dub stop` → watchdog restored the app in ~6 s, all jobs and the 23 MB output still served |
+| All languages | 40/40 picker languages have a valid `(code, hin)` pair; real sentences in 25 languages across 9 scripts all produced Devanagari Hindi |
+| Restart | `hindi-dub stop` → watchdog restored the app in ~6 s, all jobs and the 23 MB output still served, dub jobs survive |
 
 ## Bugs fixed after the first build
 
@@ -125,8 +125,10 @@ Measured on this CPU-only VM (4 cores):
 ## Limits
 
 - CPU-only server (4 cores, 15 GB RAM): one job at a time, default max 30 min
-  (`DUB_MAX_MINUTES`). Short clips finish in roughly 1–3× their duration.
-- Hindi has two real Edge voices; the other ten are pitch/tempo variants.
+  (`DUB_MAX_MINUTES`, default 60). Measured: a 2 min episode takes ~7 min (3.5×), a
+  6 min 16 s episode takes ~24 min (3.8×). Most of it is demucs + pyannote.
+- Hindi has two real Edge voices (Madhur + Swara); the other fourteen are
+  pitch/tempo variants, so up to 7 speakers per gender get their own voice.
   Children are pitched-up adult voices because no free Hindi child TTS exists.
 - Media stays local (`data/`, `venvs/`, `models/` are gitignored). Share files
   through the local HTTP server + Cloudflare quick tunnel, never GitHub.

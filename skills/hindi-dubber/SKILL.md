@@ -45,7 +45,7 @@ every 15 s and restarts the app + tunnel if it died. Jobs are re-read from
 5. `translate` — NLLB-600M translates to Hindi; the slang pass in
    `app/lexicon.py` keeps strong language at the same intensity.
 6. `voices` + `tts` — Edge TTS Hindi voices (Madhur + Swara, pitch-shifted into
-   12 variants), one distinct voice per character.
+   16 variants), one distinct voice per character (up to 7 per gender).
 7. `mix` + `render` — Hindi speech over the original music → `dubbed_video_hin.mp4`.
 
 ## UI features
@@ -58,8 +58,9 @@ every 15 s and restarts the app + tunnel if it died. Jobs are re-read from
 
 ## Limits and notes
 
-- CPU-only VM: roughly 1–3× the clip length for short clips, longer for the
-  first run while models load. One job at a time (`DUB_MAX_MINUTES`, default 30).
+- CPU-only VM: roughly 3–4× the clip length (2 min → ~7 min, 6 min → ~24 min),
+  longer for the first run while models load. One job at a time
+  (`DUB_MAX_MINUTES`, default 60 — a 10 min video needs ~40 min).
 - Models: faster-whisper-medium, NLLB-200-distilled-600M, wav2vec2 age/gender,
   pyannote segmentation-3.0 + wespeaker, demucs htdemucs.
 - `edge-tts` must be 7.4.2 or newer; the 6.1.12 pin from open-dubbing gets

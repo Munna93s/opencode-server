@@ -42,7 +42,9 @@ STAGE_LABELS = {
     "cancelled": "Cancel ho gaya",
 }
 
-MAX_DURATION_MIN = float(os.getenv("DUB_MAX_MINUTES", "30"))
+# A 10 min clip takes ~40 min on this 4-core CPU box (3–4× realtime), so the
+# default cap has to be above that. Raise DUB_MAX_MINUTES for longer videos.
+MAX_DURATION_MIN = float(os.getenv("DUB_MAX_MINUTES", "60"))
 
 
 def _now() -> float:

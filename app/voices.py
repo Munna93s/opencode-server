@@ -38,12 +38,16 @@ VOICE_VARIANTS: List[VoiceVariant] = [
     VoiceVariant("male_3", "Male - young / halka", "Male", "adult_male", MALE, 2.5, 1.02),
     VoiceVariant("male_4", "Male - very deep", "Male", "adult_male", MALE, -6.0),
     VoiceVariant("male_5", "Male - sharp", "Male", "adult_male", MALE, 4.5),
+    VoiceVariant("male_6", "Male - slow / shaant", "Male", "adult_male", MALE, 1.0, 0.94),
+    VoiceVariant("male_7", "Male - fast / tez", "Male", "adult_male", MALE, -1.8, 1.06),
     # --- adult female
     VoiceVariant("female_1", "Female - normal", "Female", "adult_female", FEMALE),
     VoiceVariant("female_2", "Female - soft", "Female", "adult_female", FEMALE, 2.0),
     VoiceVariant("female_3", "Female - mature", "Female", "adult_female", FEMALE, -3.0),
     VoiceVariant("female_4", "Female - bright", "Female", "adult_female", FEMALE, 4.0),
     VoiceVariant("female_5", "Female - low", "Female", "adult_female", FEMALE, -5.0, 0.98),
+    VoiceVariant("female_6", "Female - slow / shaant", "Female", "adult_female", FEMALE, 1.2, 0.94),
+    VoiceVariant("female_7", "Female - fast / tez", "Female", "adult_female", FEMALE, -1.5, 1.06),
     # --- children (pitched up; fastest free approximation)
     VoiceVariant("child_1", "Bachcha - ladki", "Female", "child", FEMALE, 6.0, 1.05),
     VoiceVariant("child_2", "Bachcha - ladka", "Male", "child", MALE, 7.0, 1.06),
@@ -65,8 +69,10 @@ def catalog() -> List[dict]:
 
 
 ADULT_POOLS = {
-    "Male": ["male_1", "male_2", "male_3", "male_4", "male_5"],
-    "Female": ["female_1", "female_2", "female_3", "female_4", "female_5"],
+    "Male": ["male_1", "male_2", "male_3", "male_4", "male_5", "male_6", "male_7"],
+    "Female": [
+        "female_1", "female_2", "female_3", "female_4", "female_5", "female_6", "female_7"
+    ],
 }
 CHILD_VOICE = {"Male": "child_2", "Female": "child_1"}
 CHILD_MAX_AGE = 16.0
