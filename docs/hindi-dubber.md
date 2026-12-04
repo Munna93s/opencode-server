@@ -121,6 +121,13 @@ Measured on this CPU-only VM (4 cores):
   SVG icon.
 - A dubbing setup was lost on every server restart (no cache, `WITH_DUBBING`
   unset). Fixed in the workflow, `setup.sh` and the watchdog.
+- `hindi-dub stop` could act on a stale pid: `setsid` forks, so `$!` was not the
+  uvicorn pid. The script now resolves the real pid from the process table.
+- `pgrep -f` / `pkill -f` matched the invoking shell whenever its command line
+  mentioned the app, so a stop could kill the caller too. Signals now go only to
+  processes whose `comm` is `python` (the app) or `cloudflared` (the tunnel).
+- `hindi-dub restart` dropped the public tunnel and left no URL; it now keeps a
+  published tunnel and re-creates it.
 
 ## Limits
 

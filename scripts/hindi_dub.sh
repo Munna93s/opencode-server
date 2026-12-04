@@ -32,6 +32,23 @@ is_running() {
   [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null
 }
 
+# `pgrep -f`/`pkill -f` also match the invoking shell, whose command line often
+# contains these very strings — killing it takes the caller down with the app.
+# Only ever signal processes whose executable really is the expected daemon.
+pids_for() {
+  local pattern="$1" want="$2" pid comm
+  for pid in $(pgrep -f "$pattern" 2>/dev/null || true); do
+    [[ "$pid" == "$$" ]] && continue
+    comm="$(cat "/proc/$pid/comm" 2>/dev/null || true)"
+    case "$comm" in
+      "$want"*) printf '%s\n' "$pid" ;;
+    esac
+  done
+}
+
+app_pids() { pids_for "uvicorn app.server:app --host 127.0.0.1 --port $PORT" python; }
+tunnel_pids() { pids_for "cloudflared tunnel --url http://127.0.0.1:$PORT" cloudflared; }
+
 wait_health() {
   for _ in $(seq 1 60); do
     if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then
@@ -48,11 +65,11 @@ start_tunnel() {
     return 0
   fi
   # Reuse an existing tunnel for this port instead of piling up processes.
-  if [[ -f "$URL_FILE" ]] && pgrep -f "cloudflared tunnel --url http://127.0.0.1:$PORT" >/dev/null 2>&1; then
+  if [[ -f "$URL_FILE" ]] && [[ -n "$(tunnel_pids)" ]]; then
     echo "Tunnel: $(cat "$URL_FILE")"
     return 0
   fi
-  pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT" 2>/dev/null || true
+  for _p in $(tunnel_pids); do kill "$_p" 2>/dev/null || true; done
   # setsid detaches cloudflared from this shell's process group. Without it the
   # tunnel gets SIGTERM as soon as the invoking command/script exits.
   setsid nohup cloudflared tunnel --url "http://127.0.0.1:$PORT" \
@@ -98,7 +115,16 @@ start() {
       OMP_NUM_THREADS="${DUB_CPU_THREADS:-4}" DUB_CPU_THREADS="${DUB_CPU_THREADS:-4}" \
       ./venvs/dubbing/bin/python -m uvicorn app.server:app \
         --host 127.0.0.1 --port "$PORT" --log-level info ) >>"$LOG_FILE" 2>&1 &
-  echo $! > "$PID_FILE"
+  local launched=$!
+  # `setsid` may fork, so $! is not always the uvicorn pid. Resolve the real one
+  # or `stop`/`status` later act on a dead pid.
+  local real_pid=""
+  for _ in $(seq 1 40); do
+    real_pid="$(app_pids | head -1)"
+    [[ -n "$real_pid" ]] && break
+    sleep 0.25
+  done
+  echo "${real_pid:-$launched}" > "$PID_FILE"
 
   # keep the control plane safe: the app is the first thing the OOM killer takes
   if [[ -w /proc/$$/oom_score_adj ]]; then
@@ -129,8 +155,11 @@ stop() {
   else
     echo "Not running"
   fi
+  # A stale pid file must not leave an orphan bound to the port.
+  local orphans
+  orphans="$(app_pids)"; orphans="$orphans $(tunnel_pids)"
+  for _pid in $orphans; do kill "$_pid" 2>/dev/null || true; done
   rm -f "$PID_FILE"
-  pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT" 2>/dev/null || true
   rm -f "$URL_FILE"
 }
 
@@ -151,7 +180,16 @@ status() {
 case "${1:-}" in
   start) shift; start "$@";;
   stop) stop;;
-  restart) stop; shift || true; start "$@";;
+  restart)
+    # Keep the tunnel if one was already published; a plain `restart` used to
+    # silently take the public link down.
+    had_tunnel=0
+    [[ -f "$URL_FILE" ]] && had_tunnel=1
+    shift || true
+    for arg in "$@"; do [[ "$arg" == "--tunnel" ]] && had_tunnel=1; done
+    stop
+    if [[ "$had_tunnel" == "1" ]]; then start "$@" --tunnel; else start "$@"; fi
+    ;;
   status) status;;
   url) [[ -f "$URL_FILE" ]] && cat "$URL_FILE" || echo "No tunnel URL";;
   *) usage; exit 1;;
