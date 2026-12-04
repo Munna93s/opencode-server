@@ -222,16 +222,26 @@ def build_translator(model_name: str, device: str):
         def translate_utterances(
             self, *, utterance_metadata, source_language, target_language
         ):
+            from . import hinglish
+
             protected: List[dict] = []
             mappings: List[Dict[str, str]] = []
-            directs: List[Optional[str]] = []
             originals: List[str] = []
+
             for item in utterance_metadata:
-                masked, mapping, direct = lexicon.protect(item.get("text", ""))
-                protected.append({**item, "text": masked})
-                mappings.append(mapping)
-                directs.append(direct)
-                originals.append(item.get("text", ""))
+                text = item.get("text", "")
+                hindi, handled = hinglish.rewrite(text)
+                originals.append(text)
+
+                if handled:
+                    # hinglish returned a ready Hindi translation (phrase match or all-English keep)
+                    protected.append({**item, "text": hindi})
+                    mappings.append({})
+                else:
+                    # Model needed: mask loanwords/slang, translate, then unmask
+                    masked, mapping = hinglish.mask(text)
+                    protected.append({**item, "text": masked})
+                    mappings.append(mapping)
 
             rows = super().translate_utterances(
                 utterance_metadata=protected,
@@ -240,10 +250,10 @@ def build_translator(model_name: str, device: str):
             )
 
             result = []
-            for row, mapping, direct, original in zip(rows, mappings, directs, originals):
-                hindi = direct or lexicon.restore(
-                    row.get("translated_text", ""), mapping
-                )
+            for row, mapping, original in zip(rows, mappings, originals):
+                # if hinglish handled it, that's the final Hindi from the model.
+                # if we went through mask/translate/unmask, unmask now.
+                hindi = hinglish.unmask(row.get("translated_text", ""), mapping)
                 # keep the readable English transcript, not the masked one
                 result.append({**row, "text": original, "translated_text": hindi})
             return result
