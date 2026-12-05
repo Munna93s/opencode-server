@@ -4,7 +4,10 @@
 #   WITH_DUBBING=1 bash setup.sh
 #   hindi-dub start --tunnel
 #
-# Everything is free and needs no account, key or paid API.
+# Core toolchain is fully offline and free. The optional Gemini voice
+# (better, non-robotic Hindi) uses ONE free API key, read from the
+# GEMINI_API_KEY GitHub secret or a local .gemini_key file — never commit it.
+# Without a key the app falls back to Chatterbox (Phase 2) / Edge TTS.
 
 open-dubbing            # Apache-2.0 dubbing pipeline (demucs + pyannote + whisper + NLLB)
 faster-whisper          # MIT, pulled in by open-dubbing

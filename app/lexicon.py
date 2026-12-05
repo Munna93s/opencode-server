@@ -211,4 +211,13 @@ def needs_review(source_text: str, hindi_text: str) -> bool:
     )
     if not had_strong:
         return False
-    return not any(word in (hindi_text or "") for word in STRONG_HINDI)
+    if any(word in (hindi_text or "") for word in STRONG_HINDI):
+        return False
+    # Hinglish style: the strong word is kept in English on purpose
+    # ("bitch" stays "bitch", "holy shit" stays "holy shit"). That is a
+    # real dub, not a softened one, so it does not need review.
+    dubbed_lower = (hindi_text or "").lower()
+    return not any(
+        intensity >= 4 and re.search(rf"\b{re.escape(pattern)}\b", dubbed_lower)
+        for pattern, intensity, _hindi in _ORDERED
+    )

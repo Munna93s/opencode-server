@@ -98,6 +98,7 @@ class Job:
         self.speakers: List[dict] = []
         self.lines = 0
         self.review_lines = 0
+        self.engine: Optional[str] = None
         self.log: List[str] = []
 
     @property
@@ -161,6 +162,7 @@ class Job:
             "speakers": self.speakers,
             "lines": self.lines,
             "review_lines": self.review_lines,
+            "engine": self.engine,
             "has_video": bool(self.output_video),
             "has_audio": bool(self.output_audio),
             "source_type": self.source_type,
@@ -340,6 +342,7 @@ class JobManager:
             engine.run()
             if engine.resolved_source:
                 job.source_language = engine.resolved_source
+            job.engine = engine.engine_label() or None
             self._collect(job)
 
         elif action == "update":
@@ -367,6 +370,7 @@ class JobManager:
             engine.update()
             if engine.resolved_source:
                 job.source_language = engine.resolved_source
+            job.engine = engine.engine_label() or None
             self._collect(job)
 
         if cancel.is_set():

@@ -72,7 +72,9 @@ fi
 chmod +x "$SCRIPT_DIR/scripts/hindi_dub.sh" "$SCRIPT_DIR/scripts/install_dubbing.sh" 2>/dev/null || true
 ln -sf "$SCRIPT_DIR/scripts/hindi_dub.sh" "$HOME/.local/bin/hindi-dub" 2>/dev/null || true
 if [ "${WITH_DUBBING:-0}" = "1" ]; then
-  bash "$SCRIPT_DIR/scripts/install_dubbing.sh" --with-models \
+  _dub_args="--with-models"
+  [ "${WITH_CHATTERBOX:-0}" = "1" ] && _dub_args="$_dub_args --with-chatterbox"
+  bash "$SCRIPT_DIR/scripts/install_dubbing.sh" $_dub_args \
     || echo "WARNING: hindi dubbing install failed" >&2
 fi
 

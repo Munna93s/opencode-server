@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
 
+    # One free Gemini key for natural Hindi TTS (translate + voice). Empty when
+    # the secret is not set — the app falls back to Chatterbox / Edge TTS.
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4

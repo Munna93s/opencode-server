@@ -6,8 +6,31 @@ description: Free local Hindi dubbing app in app/. Upload a video (or paste a Yo
 # Hindi Dubber (free, local)
 
 `app/` is a small FastAPI + single-page app around the Apache-2.0
-`open-dubbing` pipeline. It runs fully offline after the one-time model
-download: no account, no API key, no paid service.
+`open-dubbing` pipeline. The core toolchain runs fully offline: no account, no
+paid service. Voice-over uses **one free Gemini key** (`GEMINI_API_KEY` secret
+or a local `.gemini_key`) to get a natural Hindi dub instead of robotic Edge
+TTS; without the key it falls back automatically.
+
+## Engines and free quota
+
+Order: **Gemini 3.8 Flash-Lite TTS → Chatterbox (Hindi) → Edge TTS**.
+
+| Engine | What it needs | Free limit |
+| :--- | :--- | :--- |
+| Gemini TTS | `GEMINI_API_KEY` | 10 requests/day per model (3 RPM) |
+| Chatterbox | local model, no key | unlimited, CPU-slow (Phase 2) |
+| Edge TTS | nothing | unlimited, robotic |
+
+- One 1–3 minute reel with 1–2 speakers = **one Gemini request** (group cap
+  `3500` chars / `480` s, scene gap `8` s).
+- The engine is chosen **before** the job starts and never switched mid-video.
+  If the whole video's requests do not fit in the remaining quota, the whole
+  video goes to one fallback engine — no half-Gemini/half-Edge mix.
+- Used requests are counted in `data/gemini_tts_usage.json` (best effort; a
+  fresh GitHub runner starts from zero).
+- Gemini safety filters can refuse adult/violent dialogue. When that happens the
+  job falls back to NLLB translation + Chatterbox/Edge voice instead of dying.
+
 
 ## Start / stop
 
@@ -22,7 +45,12 @@ First time only (creates `venvs/dubbing` and downloads ~5 GB of models):
 
 ```bash
 bash scripts/install_dubbing.sh --with-models
+# optional free fallback voice (own venv, ~3 GB):
+bash scripts/install_dubbing.sh --with-chatterbox
 ```
+
+The Gemini key comes from the `GEMINI_API_KEY` GitHub secret (already wired in
+the workflow) or a local `.gemini_key` file in the repo root. Never commit it.
 
 Logs: `/tmp/opencode/hindi_dub.log` · PID: `/tmp/opencode/hindi_dub.pid` ·
 tunnel URL: `/tmp/opencode/hindi_dub_url.txt`.
@@ -42,10 +70,12 @@ every 15 s and restarts the app + tunnel if it died. Jobs are re-read from
    speaks when (local models, no HF token).
 3. `stt` — faster-whisper transcribes every utterance.
 4. `gender` — age/gender per speaker so children get a child voice.
-5. `translate` — NLLB-600M translates to Hindi; the slang pass in
-   `app/lexicon.py` keeps strong language at the same intensity.
-6. `voices` + `tts` — Edge TTS Hindi voices (Madhur + Swara, pitch-shifted into
-   16 variants), one distinct voice per character (up to 7 per gender).
+5. `translate` — Gemini (when the key is set) turns each line into spoken,
+   casual Hinglish in the exact dub style; NLLB-600M + the slang pass in
+   `app/lexicon.py` is the offline fallback.
+6. `voices` + `tts` — natural voice via **Gemini TTS** first (scene batched,
+   one request per 1–3 min reel), then **Chatterbox** in its own venv, then
+   Edge TTS Hindi voices as the invisible last resort. One engine per video.
 7. `mix` + `render` — Hindi speech over the original music → `dubbed_video_hin.mp4`.
 
 ## UI features

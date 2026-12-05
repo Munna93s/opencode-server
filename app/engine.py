@@ -168,7 +168,7 @@ def _energy_to_rate(rms_energy: float) -> float:
     return 1.0  # fallback
 
 
-def build_translator(model_name: str, device: str):
+def _build_nllb_translator(model_name: str, device: str):
     from open_dubbing.translation_nllb import TranslationNLLB
 
     from . import lexicon
@@ -222,40 +222,29 @@ def build_translator(model_name: str, device: str):
         def translate_utterances(
             self, *, utterance_metadata, source_language, target_language
         ):
-            from . import hinglish
+            # Per-sentence Hinglish dub script (see app/dub_script.py):
+            # whole utterances made the phrase table miss, made NLLB
+            # bookish, and casualise() was never called at all.
+            from . import dub_script
 
-            protected: List[dict] = []
-            mappings: List[Dict[str, str]] = []
-            originals: List[str] = []
+            originals = [item.get("text", "") for item in utterance_metadata]
 
-            for item in utterance_metadata:
-                text = item.get("text", "")
-                hindi, handled = hinglish.rewrite(text)
-                originals.append(text)
-
-                if handled:
-                    # hinglish returned a ready Hindi translation (phrase match or all-English keep)
-                    protected.append({**item, "text": hindi})
-                    mappings.append({})
-                else:
-                    # Model needed: mask loanwords/slang, translate, then unmask
-                    masked, mapping = hinglish.mask(text)
-                    protected.append({**item, "text": masked})
-                    mappings.append(mapping)
-
-            rows = super().translate_utterances(
-                utterance_metadata=protected,
-                source_language=source_language,
-                target_language=target_language,
-            )
+            def translate_many(masked_sentences):
+                pseudo = [
+                    {**utterance_metadata[0], "text": sentence}
+                    for sentence in masked_sentences
+                ]
+                rows = super().translate_utterances(
+                    utterance_metadata=pseudo,
+                    source_language=source_language,
+                    target_language=target_language,
+                )
+                return [row.get("translated_text", "") for row in rows]
 
             result = []
-            for row, mapping, original in zip(rows, mappings, originals):
-                # if hinglish handled it, that's the final Hindi from the model.
-                # if we went through mask/translate/unmask, unmask now.
-                hindi = hinglish.unmask(row.get("translated_text", ""), mapping)
-                # keep the readable English transcript, not the masked one
-                result.append({**row, "text": original, "translated_text": hindi})
+            for item, original in zip(utterance_metadata, originals):
+                hindi = dub_script.translate_script(original, translate_many)
+                result.append({**item, "text": original, "translated_text": hindi})
             return result
 
     translator = HindiTranslator(device)
@@ -263,17 +252,25 @@ def build_translator(model_name: str, device: str):
     return translator
 
 
+def build_translator(model_name: str, device: str):
+    """Gemini-first translator; NLLB sirf fallback ke roop me banta hai."""
+    from .translate_gemini import GeminiFirstTranslator
+
+    return GeminiFirstTranslator(
+        lambda: _build_nllb_translator(model_name, device)
+    )
+
+
 # --------------------------------------------------------------------------
 # Hindi TTS: one distinct voice per character
 # --------------------------------------------------------------------------
 
 
-def build_tts(speaker_voices: Dict[str, str] | None = None):
-    from .tts_edge import HindiEdgeTTS
+def build_tts(speaker_voices: Dict[str, str] | None = None, *, on_plan=None):
+    """TTS router: Gemini (ek key) -> Chatterbox (GitHub CPU) -> Edge."""
+    from .tts_router import RouterTTS
 
-    tts = HindiEdgeTTS(device="cpu")
-    tts.speaker_voices = speaker_voices or {}
-    return tts
+    return RouterTTS(speaker_voices or {}, on_plan=on_plan)
 
 
 # --------------------------------------------------------------------------
@@ -359,12 +356,13 @@ class HindiDubber:
         self.speaker_voices = speaker_voices or {}
         self.report = report or (lambda stage, pct, msg: None)
         self.cancel = cancel or threading.Event()
+        self.last_plan_summary: Dict[str, object] = {}
 
         os.makedirs(self.output_directory, exist_ok=True)
 
         torch.set_num_threads(max(1, cpu_threads))
 
-        self.tts = build_tts(self.speaker_voices)
+        self.tts = build_tts(self.speaker_voices, on_plan=self._on_tts_plan)
         # --- energy-based rate adjustment: calculate per-speaker rate from original audio ---
         try:
             rms_total = _calculate_rms_energy(self.input_file)
@@ -481,6 +479,41 @@ class HindiDubber:
         if self.cancel.is_set():
             raise RuntimeError("cancelled")
         self.report(stage, STAGE_PERCENT.get(stage, 0), message)
+
+    def _on_tts_plan(self, summary: dict):
+        """TTS engine ka faisla UI par dikhao (kaunsa engine, kitni requests)."""
+        self.last_plan_summary = dict(summary or {})
+        label = self.engine_label()
+        if label:
+            self.report(
+                "tts",
+                STAGE_PERCENT.get("tts", 64),
+                f"Awaaz: {label}",
+            )
+
+    def engine_label(self) -> str:
+        """Job card ke liye chhota engine naam (asli chala hua engine)."""
+        info = self.last_plan_summary or {}
+        actual = ""
+        try:
+            actual = self.tts.actual_engine()
+        except Exception:
+            actual = ""
+        engine = actual or str(info.get("engine") or "")
+        if engine == "gemini":
+            model = info.get("model") or ""
+            requests = info.get("gemini_requests")
+            bits = "Gemini TTS"
+            if model:
+                bits += f" · {model}"
+            if requests:
+                bits += f" · {requests} req"
+            return bits
+        if engine == "chatterbox":
+            return "Chatterbox (Hindi)"
+        if engine == "edge":
+            return "Edge TTS (fallback)"
+        return engine
 
     def _make_dubber(self):
         from open_dubbing.dubbing import Dubber

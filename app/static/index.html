@@ -324,6 +324,7 @@ function renderJob(job){
         ${job.review_lines?`<span style="color:var(--accent)">Check karo <b>${job.review_lines}</b></span>`:''}
         ${job.speakers&&job.speakers.length?`<span>Speakers <b>${job.speakers.length}</b></span>`:''}
         ${job.source_language?`<span>Bhasha <b>${esc(langLabel(job.source_language))}</b></span>`:''}
+        ${job.engine?`<span>Engine <b>${esc(job.engine)}</b></span>`:''}
       </div>
       ${job.error?`<div class="mt small" style="color:var(--bad);white-space:pre-wrap">${esc(job.error)}</div>`:''}
     </div>`;

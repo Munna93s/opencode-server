@@ -63,6 +63,7 @@ PHRASES: Dict[str, str] = {
     "wait a second": "एक सेकंड रुको",
     "keep up": "साथ चलो",
     "come on": "चलो",
+    "go on": "चलो",
     "let's go": "चलो",
     "get in here": "अंदर आओ",
     "get in": "अंदर आओ",
@@ -70,6 +71,8 @@ PHRASES: Dict[str, str] = {
     "stay there": "वहीं रुको",
     "don't move": "हिलना मत",
     "dont move": "हिलना मत",
+    "don't act shy": "शरमाओ मत",
+    "dont act shy": "शरमाओ मत",
     "shut up": "चुप रहो",
     "calm down": "शांत हो जाओ",
     "take it easy": "आराम करो",
@@ -80,15 +83,17 @@ PHRASES: Dict[str, str] = {
     "i didnt mean nothing": "मेरा वो मतलब नहीं था",
     "i didn't mean anything": "मेरा वो मतलब नहीं था",
     "i didnt mean anything": "मेरा वो मतलब नहीं था",
-    "sorry": "सॉरी",
-    "sorry sir": "सॉरी सर",
-    "yes sir": "जी सर",
-    "yes, sir": "जी सर",
+    # In a real dub these stay English -- the reference dub keeps
+    # "Sorry, sir." and "Yes, sir." exactly as they are.
+    "sorry": "Sorry",
+    "sorry sir": "Sorry, sir",
+    "yes sir": "Yes, sir",
+    "yes, sir": "Yes, sir",
     "thank you": "थैंक्स",
     "thanks": "थैंक्स",
-    "hey": "अरे",
-    "hey you": "अरे तुम",
-    "follow the procedure": "procedure follow करो",
+    "hey": "ओये",
+    "hey you": "ओये तुम",
+    "follow the procedure": "Procedure follow कर",
     "what are you standing around for": "यहाँ खड़ी क्या देख रही हो",
     "what are you waiting for": "किसका इंतज़ार कर रही हो",
 }
@@ -141,6 +146,9 @@ SLANG: Sequence[str] = (
 
 _SLANG_SET = {word.lower() for word in SLANG}
 
+# Proper nouns that must keep their capital when restored.
+_KEEP_CASE = {"hollywood"}
+
 _ALL_MASKS: List[Tuple[str, bool]] = (
     [(word, True) for word in SLANG] + [(word, False) for word in LOANWORDS]
 )
@@ -163,8 +171,13 @@ def mask(text: str) -> Tuple[str, Dict[str, str]]:
     def replacer(match: re.Match) -> str:
         token = f"ZQX{len(mapping) + 1}"
         original = match.group(0)
-        # slang always comes back lower-cased, loanwords keep their casing
-        mapping[token] = original.lower() if original.lower() in _SLANG_SET else original
+        # Slang and everyday loanwords come back lower-cased: the model may
+        # move them mid-sentence ("Thanks for the compliment." is reordered
+        # to "compliment ke liye thanks"), where a capital looks wrong.
+        # Only real proper nouns keep their capital.
+        mapping[token] = (
+            original if original.lower() in _KEEP_CASE else original.lower()
+        )
         return token
 
     return _MASK_RE.sub(replacer, text), mapping
@@ -323,6 +336,11 @@ def rewrite(sentence: str) -> Tuple[str, bool]:
     fixed = fix_transcript(sentence)
     direct = phrase_translation(fixed)
     if direct:
+        # The phrase table stores bare text; keep the sentence's own
+        # ending punctuation ("Right now?" -> "अभी?", not "अभी").
+        ending = re.search(r"([.!?…]+)\s*$", fixed)
+        if ending and not direct.endswith((".", "!", "?", "।")):
+            direct += ending.group(1)
         return direct, True
 
     masked, mapping = mask(fixed)

@@ -42,6 +42,9 @@
 /venvs/
 /models/
 /data/
+# Gemini API key (never commit — GitHub secret GEMINI_API_KEY is used instead)
+.gemini_key
+.env.local
 
 # Python / cache noise
 __pycache__/
