@@ -70,6 +70,29 @@ EXAMPLES (follow this style exactly)
 """
 
 
+class _AnyToHindi:
+    """Permissive language-pair guard — bina NLLB model load kiye.
+
+    `engine._resolve_source_language` sirf ek guard chalata hai:
+    `(source, "hin") in pairs`. Gemini kisi bhi detected language se Hindi
+    translate kar sakta hai, isliye yahan har source ko allow karte hain —
+    warna guard ke liye NLLB ka 2.4 GB model load karna padta.
+    """
+
+    def __contains__(self, pair):
+        try:
+            source, target = pair
+        except (TypeError, ValueError):
+            return False
+        return target == "hin" and source != "hin"
+
+    def __iter__(self):
+        return iter(())
+
+    def __len__(self):
+        return 0
+
+
 class GeminiFirstTranslator:
     """Gemini pehle, NLLB fallback — dono ek hi interface par."""
 
@@ -83,6 +106,10 @@ class GeminiFirstTranslator:
         # NLLB wale interface ke liye; asal NLLB model sirf fallback
         # zarurat padne par load hoga.
         self.model_name = model_name
+
+    def get_language_pairs(self):
+        """open_dubbing ka language-pair guard — Gemini ke liye permissive."""
+        return _AnyToHindi()
 
     def _get_fallback(self):
         if self._fallback is None:
