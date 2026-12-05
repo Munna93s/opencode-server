@@ -2,8 +2,14 @@
 
 - `opencode.json` — sanitized global OpenCode config. Keys are referenced as
   `{env:GEMINI_API_KEY}` and `{env:GROQ_API_KEY}`; no secrets are stored here.
-- `rate-limit-fallback.json` — chain config: free OpenCode model → Gemini →
-  Groq on 429/rate-limit errors, with a 3600 s cooldown and cycle-back.
+- `rate-limit-fallback.json` — rate-limit / error fallback chain (plugin:
+  `@azumag/opencode-rate-limit-fallback`). Primary is `opencode/big-pickle`.
+  On limit/error it cycles through free tool-capable models:
+  `deepseek-v4.1-flash-free` → `mimo-v2.6-flash-free` → `kilo/kilo-auto/free`
+  → `nemotron-3.5-lightning-free` → local `ollama/qwen2.5:7b` (last resort).
+  `returnToPrimary: true` + `cooldownMs: 600000` (10 min) tells the plugin to
+  prefer Big Pickle again after cooldown. This is best-effort auto-recovery;
+  if the platform/harness hard-switches model, use `/model` to pick Big Pickle.
 - `server.yml` — the intended updated `.github/workflows/server.yml`. It adds
   the step that restores the config and loads the keys from GitHub Secrets
   into `~/.config/opencode/.env.local` on every server start.

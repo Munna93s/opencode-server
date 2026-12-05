@@ -1,15 +1,17 @@
 {
   "enabled": true,
   "fallbackMode": "cycle",
-  "cooldownMs": 60000,
+  "cooldownMs": 600000,
+  "returnToPrimary": true,
+  "primaryModel": { "providerID": "opencode", "modelID": "big-pickle" },
   "otherModels": "wait",
   "maxSubagentDepth": 10,
   "enableSubagentFallback": true,
   "fallbackModels": [
-    { "providerID": "opencode", "modelID": "nemotron-3.5-lightning-free" },
     { "providerID": "opencode", "modelID": "deepseek-v4.1-flash-free" },
     { "providerID": "opencode", "modelID": "mimo-v2.6-flash-free" },
-    { "providerID": "opencode", "modelID": "nemotron-3.5-super-vl-free" },
+    { "providerID": "kilo", "modelID": "kilo-auto/free" },
+    { "providerID": "opencode", "modelID": "nemotron-3.5-lightning-free" },
     { "providerID": "ollama", "modelID": "qwen2.5:7b" }
   ],
   "errorPatterns": {
