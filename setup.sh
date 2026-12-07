@@ -446,6 +446,21 @@ else
   echo "WARNING: tools/dramabox/package.json not found" >&2
 fi
 
+echo "==> ArtCraft headless CLIs: FilmCraft, EffectCraft, PhotoCraft (video/graphics/photo)"
+# Pure-Rust editors whose full engine runs without a display: hundreds of
+# commands each, an MCP server, and real H.264/H.265 export. Only the *-cli
+# binaries are installed (~330 MB total, outside the repo) — the GUI apps are
+# skipped. Set ARTCRAFT_INSTALL=0 to skip at boot; `scripts/artcraft.sh install`
+# does it on demand. Pinned versions; no API key, no display needed.
+if [ "${ARTCRAFT_INSTALL:-1}" = "0" ]; then
+  echo "    skipped (ARTCRAFT_INSTALL=0)"
+elif [ -x "$SCRIPT_DIR/scripts/artcraft.sh" ]; then
+  "$SCRIPT_DIR/scripts/artcraft.sh" install 2>&1 | sed 's/^/    /' \
+    || echo "WARNING: ArtCraft CLI install failed; rerun scripts/artcraft.sh install" >&2
+else
+  echo "WARNING: scripts/artcraft.sh missing" >&2
+fi
+
 echo "==> [5/8] OpenCode skills: restoring from backup"
 mkdir -p "$HOME/.config/opencode/skill"
 if [ -d "$SCRIPT_DIR/skills" ]; then
