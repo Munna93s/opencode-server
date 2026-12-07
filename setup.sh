@@ -487,6 +487,16 @@ if [ -f "$SCRIPT_DIR/skills/watch-video/scripts/watch.py" ]; then
   chmod +x "$SCRIPT_DIR/skills/watch-video/scripts/watch.py"
 fi
 echo "    Ootto skills ready: 55 content skills + watch-video (no new packages)"
+# Hypit video skill (hypit-ai/hypit, installed 2026-12-07): agentic video
+# production for coding agents — SVML/SVS authoring, viral-video cloning and
+# UGC/podcast/interview templates, rendered with headless Chromium + ffmpeg.
+# Installed with `npx skills add hypit-ai/hypit -g` into ~/.agents/skills, then
+# vendored into ./skills/hypit and restored to ~/.config/opencode/skill by the
+# generic cp above. Prompt/reference-only — no pip/apt packages. The
+# `@hypit/hypit` npm CLI installs on first real use, not here. Needs Node
+# >=22.15 (present) and a model/credential service for generated media
+# (HypiHub or BYOK). See templates/hypit-skill.md for attribution and safety.
+echo "    hypit video skill ready: skills/hypit (no new packages; CLI installs on first use)"
 # MCP: GitMCP remote documentation server (free, no API key). Registered in the
 # global OpenCode config so any project repo can be searched for live docs/code.
 # See skills/mcp-research/SKILL.md and templates/mcp-review.md.
