@@ -32,6 +32,16 @@ executable payload and runs nothing at install time.
   the chosen service. A workflow can also render code-only visuals with no
   generation model and no model charges.
 
+## Which tool for which job
+
+Both stay installed. Hypit **authors** a composition (scene per beat, timing,
+semantic layout, reference-video structure cloning, browser capture). For
+editing existing footage — cuts, trim, transitions, colour, audio mix, native
+caption tracks, 9:16 export — use the `artcraft-editors` skill (FilmCraft);
+for motion-graphic comps use EffectCraft, for covers/stills use PhotoCraft.
+Typical reel: Hypit composes → FilmCraft assembles/captions/exports →
+PhotoCraft makes the cover. Full table: `templates/video-toolchain.md`.
+
 ## Free-only route (default on this server)
 
 `scripts/hypit-free.sh <project-dir>` scaffolds a project that renders with no

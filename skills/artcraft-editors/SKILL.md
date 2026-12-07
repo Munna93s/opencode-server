@@ -17,6 +17,17 @@ No display, no API key, no model cost. Everything is CPU rendering.
 
 Check install: `scripts/artcraft.sh status` · reinstall: `scripts/artcraft.sh install`
 
+## Which tool for which job
+
+Both stay installed. This skill is for **editing and rendering** what already
+exists. For **authoring a new composition** from scratch (scene per beat,
+semantic layout, SVML/SVS, reference-video structure cloning, browser capture),
+use the `hypit` skill instead — it is the composing engine, not an editor.
+Rule of thumb: `hypit` decides what the reel *is*; `filmcraft-cli` cuts,
+captions, grades and exports it; `effectcraft-cli` builds comps like lower
+thirds; `photocraft-cli` makes the cover. Full table:
+`templates/video-toolchain.md`.
+
 ## FilmCraft: the reel pipeline
 
 Every action is a command; `filmcraft-cli commands --json` lists all of them and
