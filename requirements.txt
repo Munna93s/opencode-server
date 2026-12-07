@@ -12,8 +12,8 @@
 # ffmpeg, tesseract CLI and image-vision (stdlib vision.sh). No new pip entries.
 # hypit video skill (installed 2026-12-07): skill is Markdown references + SVML
 # examples only; no pip entries. Its runtime is npm-based (`@hypit/hypit` CLI,
-# installed on first real use) and needs Node >=22.15 (present). Generated media
-# uses an external model/credential service (HypiHub or BYOK), not Python here.
+# global-installed by setup.sh [4/8]) and needs Node >=22.15 (present). Generated
+# media uses an external model/credential service (HypiHub or BYOK), not Python here.
 
 argcomplete==3.7.2
 attrs==25.4.0

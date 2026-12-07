@@ -378,6 +378,16 @@ then
   echo "WARNING: npm global install failed; workflow fallback will retry essentials." >&2
 fi
 
+# Hypit video CLI (@hypit/hypit, installed 2026-12-07): the executable companion
+# to skills/hypit. It is NOT needed to read the skill, only to render a project.
+# Two deps ship native install scripts (koffi, esbuild), so allow exactly those
+# two instead of enabling all install scripts. Idempotent; skip if already there.
+if setup_hypit_installed=$(command -v hypit 2>/dev/null) && [ -n "$setup_hypit_installed" ]; then
+  echo "    hypit CLI already installed: $(hypit version 2>/dev/null | head -1)"
+elif ! npm install -g --allow-scripts=koffi,esbuild @hypit/hypit; then
+  echo "WARNING: hypit CLI install failed; skills/hypit still works and can retry on first use." >&2
+fi
+
 # OpenCode V2 auto-fallback plugin: default free model -> other free models on
 # 429 / rate-limit errors, then back to the default after the 3600s cooldown.
 # `plugin add` is idempotent; OpenCode also auto-installs configured plugins.

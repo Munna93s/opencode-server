@@ -21,8 +21,10 @@ executable payload and runs nothing at install time.
 
 ## What is NOT installed automatically
 
-- The `@hypit/hypit` CLI (npm) is installed on first real use via
-  `npm install --global @hypit/hypit`, per the skill's own instructions.
+- The `@hypit/hypit` CLI (npm) is installed globally by `setup.sh` step [4/8]
+  (installed 2026-12-07 as `@hypit/hypit` v0.3.7). It allows install scripts for
+  exactly two native deps (`koffi`, `esbuild`) and skips the install if `hypit`
+  is already on PATH.
 - ffmpeg is already present on this server.
 - Node.js >= 22.15 is required and present (v24.x).
 - Generated media needs a model/credential service: HypiHub (hosted) or a
