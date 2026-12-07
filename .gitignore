@@ -8,8 +8,10 @@
 *.wmv
 *.flv
 *.ts
+# `*.ts` above means MPEG transport-stream video, not TypeScript. Keep sources.
 # Remotion entry point (source, not compiled output)
 !remotion-starter/src/index.ts
+!tools/**/src/**/*.ts
 *.zip
 *.tar.gz
 *.tgz
@@ -33,6 +35,11 @@
 # dramabox-dl (Node.js deps are reinstalled by setup.sh)
 /tools/dramabox/node_modules/
 /dramabox/
+
+# bgutil PO-token provider for yt-dlp (deps + compiled output are rebuilt)
+/tools/bgutil-pot/node_modules/
+/tools/bgutil-pot/build/
+/tools/bgutil-pot/tsconfig.tsbuildinfo
 
 # Local chat UI runtime data (chats/logs — private, never commit)
 /tools/local-uncensored-chat/chat_data/

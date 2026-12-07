@@ -22,6 +22,8 @@ argcomplete==3.7.2
 attrs==25.4.0
 autocommand==2.2.2
 Automat==25.4.16
+# yt-dlp PO-token plugin: pairs with tools/bgutil-pot (started by setup.sh).
+bgutil-ytdlp-pot-provider==2.0.2
 babel==2.17.0
 bcc==0.35.0
 bcrypt==5.0.0
@@ -113,7 +115,7 @@ uv==0.13.9
 wadllib==2.0.0
 WALinuxAgent==2.15.0.1
 wheel==0.46.3
-yt-dlp==2026.10.26
+yt-dlp==2026.12.06
 zipp==3.23.0
 zope.interface==8.2
 zstandard==0.25.0

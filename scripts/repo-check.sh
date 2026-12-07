@@ -73,7 +73,7 @@ signals = {
     "API key needed": has("api key", "api_key", "token", "sign in", "login"),
     "GPU/CUDA": has("cuda", "gpu", "nvidia"),
     "pip/npm install": has("pip install", "npm install", "pipx", "cargo install"),
-    "GUI only": has("desktop app", "gui") and not has("cli", "headless"),
+    "GUI only": ["yes"] if (has("desktop app", "gui") and not has("cli", "headless")) else [],
 }
 print("signals  : " + ", ".join(f"{k}={len(v)}" if v else k+"=0" for k, v in signals.items()))
 print(f"readme   : {len(readme.splitlines())} lines -> {p}")

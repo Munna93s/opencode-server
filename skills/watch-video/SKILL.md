@@ -26,6 +26,24 @@ When the user gives a video URL:
 
 3. **Read the frames as images** (use the Read tool on the PNG/JPGs) alongside `transcript.txt`, lining each frame up with what's being said at its `t`. Then answer the user's request (summary, breakdown, hook analysis, study notes, a fresh script, etc.) grounded in BOTH the visuals and the audio.
 
+## Downloading on this server (important)
+
+`scripts/ytdlp.sh` is the wrapper to use instead of bare `yt-dlp`: it starts the
+local PO-token provider, passes `--js-runtimes node`, picks up
+`~/.config/yt-dlp/cookies.txt` if present, and writes to
+`/tmp/opencode/downloads/`.
+
+```
+scripts/ytdlp.sh "<URL>"
+scripts/ytdlp.sh --simulate --print "%(title)s %(duration)s" "<URL>"
+scripts/bgutil-pot.sh status
+```
+
+This VM is a datacenter IP, so **YouTube still says "Sign in to confirm you're
+not a bot" without cookies** — a PO token does not lift an IP block. With no
+cookies, prefer archive.org, TikTok public posts, direct mp4/HLS links, or the
+user's own uploads. Full detail: `templates/youtube-download-stack.md`.
+
 ## Analyze — the full breakdown
 
 Once `watch.py` has run, read the frames + `transcript.txt` aligned by `index.json`, then write a structured breakdown. Ground every point in a specific frame `t` and/or transcript line:

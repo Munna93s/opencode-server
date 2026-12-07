@@ -446,6 +446,18 @@ else
   echo "WARNING: tools/dramabox/package.json not found" >&2
 fi
 
+echo "==> bgutil POT provider: YouTube PO tokens for yt-dlp (tools/bgutil-pot)"
+# yt-dlp plugin is a pip package (requirements.txt); the provider is a Node HTTP
+# server on 127.0.0.1:4416 that mints PO tokens. First run does npm ci + tsc.
+# A PO token does NOT bypass an IP-level bot check — cookies are still needed on
+# datacenter IPs. See templates/youtube-download-stack.md.
+if [ -x "$SCRIPT_DIR/scripts/bgutil-pot.sh" ]; then
+  "$SCRIPT_DIR/scripts/bgutil-pot.sh" start 2>&1 | sed 's/^/    /' \
+    || echo "WARNING: bgutil-pot failed to start; rerun scripts/bgutil-pot.sh start" >&2
+else
+  echo "WARNING: scripts/bgutil-pot.sh missing" >&2
+fi
+
 echo "==> ArtCraft headless CLIs: FilmCraft, EffectCraft, PhotoCraft (video/graphics/photo)"
 # Pure-Rust editors whose full engine runs without a display: hundreds of
 # commands each, an MCP server, and real H.264/H.265 export. Only the *-cli
@@ -961,6 +973,6 @@ fi
 # are started via scripts/comfyui_safe.sh with a high oom_score_adj instead.
 "$SCRIPT_DIR/scripts/opencode-watchdog.sh" protect 2>/dev/null || true
 
-echo "==> Done. Verify with: ffmpeg -version | head -1; yt-dlp --version; opencode --version; gh --version; tesseract --list-langs; ocr --help; ollama --version; ./facefusion/venv/bin/python ./facefusion/facefusion.py --version; ./ComfyUI/venv/bin/python ./ComfyUI/main.py --help; scripts/comfyui_safe.sh status; ./neonclipping/.venv/bin/python -c \"import fastapi, faster_whisper; print('neonclipping ok')\"; igos --version"
+echo "==> Done. Verify with: ffmpeg -version | head -1; yt-dlp --version; scripts/bgutil-pot.sh status; scripts/artcraft.sh status; opencode --version; gh --version; tesseract --list-langs; ocr --help; ollama --version; ./facefusion/venv/bin/python ./facefusion/facefusion.py --version; ./ComfyUI/venv/bin/python ./ComfyUI/main.py --help; scripts/comfyui_safe.sh status; ./neonclipping/.venv/bin/python -c \"import fastapi, faster_whisper; print('neonclipping ok')\"; igos --version"
 echo "==> OpenCut start commands: classic: cd OpenCut-classic && bun dev:web (http://localhost:3000); rewrite: cd OpenCut/apps/web && bun run dev (http://localhost:5173); rewrite API: cd OpenCut/apps/api && bun run dev (http://localhost:8787)"
 echo "==> NeonClipping start: ./neonclipping/.venv/bin/python ./neonclipping/app.py (http://127.0.0.1:8770)"
