@@ -507,6 +507,10 @@ echo "    Ootto skills ready: 55 content skills + watch-video (no new packages)"
 # >=22.15 (present) and a model/credential service for generated media
 # (HypiHub or BYOK). See templates/hypit-skill.md for attribution and safety.
 echo "    hypit video skill ready: skills/hypit (no new packages; CLI installs on first use)"
+# Free-only Hypit project scaffold (no paid API): scripts/hypit-free.sh reuses the
+# system Chrome, adds only local endpoints (html/media/opencv) and prepares the
+# OpenCV uv venv on demand. Per-project by design, so it is NOT run at boot.
+echo "    hypit free profile helper ready: scripts/hypit-free.sh <project-dir>"
 # MCP: GitMCP remote documentation server (free, no API key). Registered in the
 # global OpenCode config so any project repo can be searched for live docs/code.
 # See skills/mcp-research/SKILL.md and templates/mcp-review.md.

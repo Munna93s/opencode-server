@@ -32,6 +32,28 @@ executable payload and runs nothing at install time.
   the chosen service. A workflow can also render code-only visuals with no
   generation model and no model charges.
 
+## Free-only route (default on this server)
+
+`scripts/hypit-free.sh <project-dir>` scaffolds a project that renders with no
+paid API at all:
+
+| Endpoint | What it does | Cost |
+|---|---|---|
+| `html.local` | Renders authored HTML/CSS/SVG visuals to frames via headless Chrome | free |
+| `media.local` | ffmpeg/ffprobe probe, cut, mux, encode, audio mix | free |
+| `image.opencv.local` | Local OpenCV resize/crop/composite (uv venv) | free |
+
+The script deliberately adds **no `hypihub.*` endpoint**, so no paid model can be
+selected by accident. Chrome is reused from the system (`/usr/bin/google-chrome`)
+instead of downloading the managed headless shell. Safe to re-run; it never
+overwrites an existing profile.
+
+What still works free: captions, motion graphics, text cards, timings, cuts,
+transitions, supplied footage/photos/music, ffmpeg export, and re-creating a
+reference video's edit structure with your own material.
+What needs a provider/credential: generated images, generated video, TTS/voice
+cloning, face swap, lip-sync. Add one only when the user asks.
+
 ## Safety notes (Snyk audit of the skill, 2026-12-04)
 
 Snyk rated the skill "HIGH" on four issues that are inherent to how it works,
