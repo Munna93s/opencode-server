@@ -991,3 +991,18 @@ if [ "${SKIP_OPENMONTAGE:-0}" != "1" ]; then
 else
   echo "SKIP_OPENMONTAGE=1 set, skipping OpenMontage install."
 fi
+
+# ------------------------------------------------------------------------------
+# Lemo-Opuscar (free, code-rendered film styles): 99 styles, core deps (Playwright + Python venv)
+# Installs to $HOME/lemo-opuscar. Optional voice/music tiers: run setup.sh deps voice music.
+# ------------------------------------------------------------------------------
+if [ "${SKIP_LEMO_OPUSCAR:-0}" != "1" ]; then
+  if [ ! -d "${HOME:-/home/runner}/lemo-opuscar/.git" ] || [ ! -d "${HOME:-/home/runner}/lemo-opuscar/node_modules" ] || [ ! -x "${HOME:-/home/runner}/lemo-opuscar/.venv/bin/python" ]; then
+    echo "Installing Lemo-Opuscar (core)..."
+    bash scripts/install_lemo_opuscar.sh "${HOME:-/home/runner}/lemo-opuscar" || echo "WARNING: Lemo-Opuscar install failed (continuing)"
+  else
+    echo "Lemo-Opuscar already present."
+  fi
+else
+  echo "SKIP_LEMO_OPUSCAR=1 set, skipping Lemo-Opuscar install."
+fi
