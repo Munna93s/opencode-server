@@ -976,3 +976,18 @@ fi
 echo "==> Done. Verify with: ffmpeg -version | head -1; yt-dlp --version; scripts/bgutil-pot.sh status; scripts/artcraft.sh status; opencode --version; gh --version; tesseract --list-langs; ocr --help; ollama --version; ./facefusion/venv/bin/python ./facefusion/facefusion.py --version; ./ComfyUI/venv/bin/python ./ComfyUI/main.py --help; scripts/comfyui_safe.sh status; ./neonclipping/.venv/bin/python -c \"import fastapi, faster_whisper; print('neonclipping ok')\"; igos --version"
 echo "==> OpenCut start commands: classic: cd OpenCut-classic && bun dev:web (http://localhost:3000); rewrite: cd OpenCut/apps/web && bun run dev (http://localhost:5173); rewrite API: cd OpenCut/apps/api && bun run dev (http://localhost:8787)"
 echo "==> NeonClipping start: ./neonclipping/.venv/bin/python ./neonclipping/app.py (http://127.0.0.1:8770)"
+
+# ------------------------------------------------------------------------------
+# OpenMontage (free/local mode): agentic video production system
+# Installs to $HOME/OpenMontage (Piper TTS + Remotion/FFmpeg). Paid provider keys optional in .env.
+# ------------------------------------------------------------------------------
+if [ "${SKIP_OPENMONTAGE:-0}" != "1" ]; then
+  if [ ! -d "${HOME:-/home/runner}/OpenMontage/.git" ] || [ ! -x "${HOME:-/home/runner}/OpenMontage/.venv/bin/python" ]; then
+    echo "Installing OpenMontage (free mode)..."
+    bash scripts/install_openmontage.sh "${HOME:-/home/runner}/OpenMontage" || echo "WARNING: OpenMontage install failed (continuing)"
+  else
+    echo "OpenMontage already present."
+  fi
+else
+  echo "SKIP_OPENMONTAGE=1 set, skipping OpenMontage install."
+fi
