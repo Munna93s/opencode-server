@@ -17,6 +17,9 @@ else
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
   git clone --depth 1 --filter=blob:none --sparse "$REPO" "$TMP/lemo-opuscar"
+  # Upstream keeps the installer in plugin/. A sparse clone only checks out the
+  # repo root, so add plugin/ before running it (it clones the library itself).
+  git -C "$TMP/lemo-opuscar" sparse-checkout set plugin
   LEMO_OPUSCAR_HOME="$TARGET" sh "$TMP/lemo-opuscar/plugin/skills/lemo-opuscar/scripts/setup.sh"
 fi
 
