@@ -992,6 +992,19 @@ else
   echo "SKIP_OPENMONTAGE=1 set, skipping OpenMontage install."
 fi
 
+# ElevenLabs key (from GitHub Secret env, never from this repository): mirror into
+# OpenMontage's local .env when present so its TTS tools pick it up after restart.
+if [ -n "${ELEVENLABS_API_KEY:-}" ] && [ -d "${HOME:-/home/runner}/OpenMontage" ]; then
+  OM_ENV_FILE="${HOME:-/home/runner}/OpenMontage/.env"
+  touch "$OM_ENV_FILE"
+  if grep -q '^ELEVENLABS_API_KEY=' "$OM_ENV_FILE"; then
+    sed -i "s|^ELEVENLABS_API_KEY=.*|ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}|" "$OM_ENV_FILE"
+  else
+    echo "ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}" >> "$OM_ENV_FILE"
+  fi
+  echo "ElevenLabs API key mirrored into OpenMontage .env from environment secret."
+fi
+
 # ------------------------------------------------------------------------------
 # Lemo-Opuscar (free, code-rendered film styles): 99 styles, core deps (Playwright + Python venv)
 # Installs to $HOME/lemo-opuscar. Optional voice/music tiers: run setup.sh deps voice music.

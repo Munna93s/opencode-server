@@ -16,6 +16,9 @@ jobs:
     # the secret is not set — the app falls back to Chatterbox / Edge TTS.
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Dastan EP1 realistic Hinglish voiceover. Empty when secrets are not set.
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
 
     steps:
       - name: Checkout Repo
