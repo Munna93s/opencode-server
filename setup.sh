@@ -417,7 +417,7 @@ pipx install --force yamllint==1.38.0 2>/dev/null || echo "WARN: pipx install ya
 if [ -x "$SCRIPT_DIR/scripts/install-creator-tools.sh" ]; then
   bash "$SCRIPT_DIR/scripts/install-creator-tools.sh" || echo "WARN: creator tools install failed" >&2
 else
-  python3 -m pip install --break-system-packages --upgrade youtube-transcript-api instaloader gallery-dl >/dev/null 2>&1     || echo "WARN: creator tools pip install failed" >&2
+  python3 -m pip install --break-system-packages --upgrade youtube-transcript-api instaloader gallery-dl edge-tts >/dev/null 2>&1     || echo "WARN: creator tools pip install failed" >&2
 fi
 
 echo "==> Remotion: React video framework (npm project)"

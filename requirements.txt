@@ -185,6 +185,8 @@ zstandard==0.25.0
 # public profile/media inspection). Installed into user/system Python by setup.sh.
 youtube-transcript-api==1.2.5
 instaloader==4.16
+# edge-tts: Dastan Ep1 Hindi documentary narration (hi-IN-MadhurNeural) - added 2026-12-09
+edge-tts
 gallery-dl==1.32.20
 defusedxml==0.7.1
 
