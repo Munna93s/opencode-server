@@ -21,6 +21,8 @@ hamesha follow honge. Future sessions: kaam shuru karne se pehle ye file padhna.
 - Voiceover Hinglish me hoga: Hinglish script (Roman Hindi + English mix),
   natural Hinglish accent wali voice.
 - Pure Hindi (Devanagari) narration nahi chalegi.
+- Numbers bhi Hinglish me bonge: "so saal pehle", "unnis sau chhabbis",
+  "ek aana, do aana" — English digits ya "one hundred" style nahi chalega.
 - Pehle voice ka chhota sample user ko sunaao. User approve kare tabhi poora
   voiceover banao. (User ne Gemini voice ka option bhi diya tha jarurat pade
   to — uske liye Gemini/Google API key setup karni padegi.)
