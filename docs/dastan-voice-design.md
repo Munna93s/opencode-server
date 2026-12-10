@@ -37,12 +37,37 @@ sample pehle approval, phir full VO).
 
 | # | Engine | Voice | Length (same 40-word line) | Note |
 |---|---|---|---|---|
-| 1 | Gemini | Charon | 15.3s (2.6 w/s) | balanced, deep, best default |
+| 1 | Gemini | Charon | 15.3s (2.6 w/s) | balanced, deep, natural Indian accent — **approved by user** |
 | 2 | Gemini | Orus | 38.6s (1.0 w/s) | bahut slow/heavy, long-form ke liye |
 | 3 | ElevenLabs | George (v3 + [sighs]) | 13.4s | storyteller, accent English |
 | 4 | ElevenLabs | Brian | 11.7s (3.4 w/s) | deep, fast, accent English |
+| 5 | Edge TTS | hi-IN-Madhur | 17.2s (2.3 w/s) | desi texture, flat delivery |
+| 6 | Gemini | Puck | 30.7s (1.3 w/s) | young/casual, slow |
 
 Samples local: `/tmp/opencode/dastan/voice/` (repo me media nahi).
+
+## ElevenLabs "Bunty" — milta hai, par paid
+
+User ne "Bunty jaisi accent" maangi. ElevenLabs shared library me Bunty family exist karti hai
+(all `language=hi`, male): Bunty - Explainer, Bunty - Emotional Drama Hero, Bunty - Angry Young
+Man, Bunty - Expressive & Versatile Actor, Bunty - Fun Podcast Host, Bunty - Shaky male tone.
+
+Free plan API response for every one of them:
+
+```
+402 payment_required: "Free users cannot use library voices via the API.
+Please upgrade your subscription to use this voice."
+```
+
+Same for Hindi library voices (Ahmed, Guru, Niraj, Viraj) and for Voice Design
+(`feature_not_available: Creating a voice through the API is only available on a paid plan`).
+
+Unlock: **ElevenLabs Starter $5/mo (~Rs 450)** -> Bunty voices + voice design + Hindi library.
+Swap karna sasta hai: script same rehta hai, sirf VO regenerate hota hai (~10 min).
+
+Free alternatives agar paid nahi lena: Gemini Charon (approved), Edge Madhur, ya local
+Chatterbox (Hindi, emotion control, CPU pe slow ~30-60 min per episode).
+
 
 ## Generation snippets
 
