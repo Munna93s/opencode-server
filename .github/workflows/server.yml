@@ -107,12 +107,13 @@ jobs:
         env:
           OPENCODE_SERVER_PASSWORD: ${{ secrets.SERVER_PASS }}
         run: |
-          env -u RUNNER_TRACKING_ID setsid nohup opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
+          env -u RUNNER_TRACKING_ID OPENCODE_SERVER_PASSWORD="$OPENCODE_SERVER_PASSWORD" setsid nohup opencode serve --port 4096 --hostname 0.0.0.0 >/tmp/opencode.log 2>&1 &
           bash scripts/opencode-watchdog.sh protect || true
           sleep 5
           echo "=========================================="
           echo "OPEN THIS LINK IN OPENCODE APP:"
           echo "http://$(tailscale ip -4):4096"
+          cat /tmp/opencode.log
           echo "=========================================="
 
 
