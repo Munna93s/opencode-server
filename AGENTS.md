@@ -138,3 +138,14 @@ part of any other task — only on an explicit request. Local CPU tools and the
 - The Modal CLI is installed with `python3 -m pip install --user modal`. Existing
   `setup.sh`, `requirements.txt`, `server.yml` and CPU-only configs are left
   untouched on purpose; do not add Modal to startup automation.
+
+## Dastan series (India history shorts) — read before any Dastan work
+
+Before starting, writing, voicing, or rendering anything for the Dastan series,
+read both files and follow them:
+
+- `docs/dastan-ep1-memory.md` — permanent format rules (9:16 reel style, Hinglish VO,
+  sample-before-render, footage preview, no media on the repo).
+- `docs/dastan-growth-research.md` — permanent niche research (proven topics + view
+  proof, winning title/duration pattern, earning math, EP1/EP2 decisions, part plans).
+  Do not re-run this research each session; update the file instead.

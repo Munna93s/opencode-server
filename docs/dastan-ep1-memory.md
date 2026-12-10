@@ -3,6 +3,10 @@
 Save date: 2026-12-09. Ye rules Dastan ka koi bhi kaam shuru karne se pehle
 hamesha follow honge. Future sessions: kaam shuru karne se pehle ye file padhna.
 
+**Saath me ye bhi padho:** `docs/dastan-growth-research.md` — niche research
+(topics, views proof, earning math, EP1/EP2 decisions). Dobara research ki
+zarurat nahi, wo file permanent hai.
+
 ## Galti jo hui (2026-12-09) — dobara kabhi nahi
 
 - Baat Reel/Short style ki hui thi, lekin maine 16:9 landscape lambi documentary
