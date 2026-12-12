@@ -107,25 +107,71 @@ Na brand, na bottle... bas jugaad aur aadat.
 
 ---
 
-## Part 3 — “Ameer vs gareeb: nahane ka farq” (VO script)
+## Part 3 — “Ameer vs gareeb: nahane ka farq” (COMPLETE VO DESIGN)
 
-| Time | On-screen text | VO (Hinglish) |
+_Converted to full delivery-cue format on 12 Dec 2026 (same notation as Part 1–2)._
+
+[sighs, slow, intimate] So saal pehle...
+[pause:400ms]
+Ameer aur gareeb ka nahana... ek jaisa bilkul nahi tha.
+
+[normal, grounded, visual] Gareeb ke ghar wahi kuen ka thanda paani.
+[pause:250ms]
+Wahi reetha. Wahi mitti.
+[steady, rhythmic] Ek lota. Ek datun. Aur din shuru.
+[soft, plain] Koi bottle nahi. Koi brand nahi. Bas jo ghar me tha.
+
+[light lift, curious] Aur ameer ke ghar?
+[pause:300ms]
+[warmer, richer] Garam paani mil jaata tha.
+Kahin kahin imported sabun...
+[soft, picture it] sheeshe ki botal me itr...
+aur alag se nahane ki jagah.
+[quiet, detail] Deewar pe laga aaina... aur ek alag kamra.
+
+[slower, reflective] Khushbu bhi ameeri thi.
+Gulab. Khus. Sandal.
+[pause:250ms]
+[low, honest] Aam aadmi ke liye to saaf paani hi kaafi tha.
+
+[normal, matter-of-fact] Baal aur daadhi ka bhi hisaab alag.
+Koi kanghi aur tel se tayyar...
+koi seedha ustare se kaam chala le.
+
+[slower, heavier, payoff] Lekin sach ye tha...
+[pause:400ms]
+Saaf rehna dono chahte the.
+[soft, respectful] Tareeke alag the. Mehnat dono ki thi.
+
+[normal, reflective, close] So saal baad...
+aaj sab kuch bottle me mil jata hai.
+[pause:300ms]
+[quiet, wistful] Par us purani subah ki mehnat...
+ab sirf kahani me bachi hai.
+
+[warm, direct, inviting] Agla kissa dekhne ke liye Dastaan follow kar lo.
+
+**VO word count:** ~165 words (pace ~2.2–2.6 w/s, 75–85 sec).
+
+### Part 3 — beat map (on-screen text + timing)
+
+| Time | On-screen text | VO beat |
 |---|---|---|
-| 0:00–0:03 | `SO SAAL PEHLE` / `AMEER AUR GAREEB — NAHANE KA FARQ` | So saal pehle ameer aur gareeb ka nahana... ek jaisa bilkul nahi tha. |
-| 0:03–0:18 | `GAREEB GHAR` / `REETHA. MITTI. THANDA PAANI.` | Gareeb ke ghar wahi kuen ka thanda paani, wahi reetha, wahi mitti. Ek lota, ek datun, aur din shuru. |
-| 0:18–0:35 | `AMEER GHAR` / `GARAM PAANI. SABUN. ITR.` | Ameer ke ghar garam paani mil jata. Kahin kahin imported sabun, sheeshe ki botal me itr, aur alag se nahane ki jagah. |
-| 0:35–0:50 | `SUGANDH BHI AMEERI THI` / `GULAB. KHUS. SANDAL.` | Khushbu bhi ameeron ki cheez thi. Gulab, khus, sandal ki mehak. Aam aadmi ke liye to saaf paani hi kaafi tha. |
-| 0:50–1:05 | `GROOMING` / `KANGHI. USTRA. TEL.` | Baal aur daadhi ka bhi hisaab alag. Koi kanghi aur tel se tayyar, koi seedha ustare se kaam chala le. |
-| 1:05–1:20 | `LEKIN SACH YE THA...` / `DONO KE LIYE MEHNAT THI.` | Lekin sach ye tha... saaf rehna dono chahte the. Tareeke alag the, mehnat dono ki thi. |
-| 1:20–1:35 | `SO SAAL BAAD HUMNE KYA BADLA?` / `AGLA KISSA DEKHNE KE LIYE` / `DASTAAN FOLLOW KAR LO` | So saal baad aaj sab kuch bottle me mil jata hai. Par us purani subah ki mehnat... ab sirf kahani me bachi hai. Agla kissa dekhne ke liye Dastaan follow kar lo. |
-
-**VO word count:** ~168 words (pace ~2.2–2.6 w/s, 75–85 sec).
+| 0:00–0:03 | `SO SAAL PEHLE` / `AMEER AUR GAREEB — NAHANE KA FARQ` | Ameer aur gareeb ka nahana ek jaisa bilkul nahi tha. |
+| 0:03–0:20 | `GAREEB GHAR` / `REETHA. MITTI. THANDA PAANI.` / `EK LOTA. EK DATUN.` | Gareeb ke ghar thanda paani, reetha, mitti. Koi bottle nahi, koi brand nahi. |
+| 0:20–0:37 | `AMEER GHAR` / `GARAM PAANI. SABUN. ITR.` / `ALAG KAMRA. AAINA.` | Ameer ke ghar garam paani, imported sabun, sheeshe ki botal me itr, alag nahane ki jagah. |
+| 0:37–0:52 | `SUGANDH BHI AMEERI THI` / `GULAB. KHUS. SANDAL.` | Khushbu bhi ameeri thi. Aam aadmi ke liye saaf paani hi kaafi tha. |
+| 0:52–1:06 | `GROOMING` / `KANGHI. USTRA. TEL.` | Baal aur daadhi ka hisaab alag — kanghi, tel, ya ustara. |
+| 1:06–1:20 | `LEKIN SACH YE THA...` / `DONO KE LIYE MEHNAT THI.` | Saaf rehna dono chahte the. Tareeke alag, mehnat dono ki. |
+| 1:20–1:35 | `SO SAAL BAAD HUMNE KYA BADLA?` / `DASTAAN FOLLOW KAR LO` | Aaj sab bottle me milta hai; purani mehnat ab kahani me. Follow. |
 
 ---
 
 ## Next steps (jab user bole)
-- [ ] Part 1 ka 30-sec sample (hook + beat 1-2) VO + footage + style, approval ke baad full.
-- [ ] Footage preview list/select (kuen/nadi, reetha, multani mitti/besan, neem datun, tel champi, kapde dhona, ameer/gareeb props) — preview first.
+- [x] Part 3 ko full delivery-cue VO-design format me convert karna — **done 12 Dec 2026**.
+- [ ] Part 3 ka 30-sec sample (hook + gareeb/ameer beats) VO generate + user ko sunaana, phir approval.
+- [ ] Part 3 footage preview list/select (ameer haveli/garam paani/imported sabun/itr ki sheeshi/aaena/alag kamra vs jhopdi/kuen/mitti/reetha/ek lota/datun) — preview first.
 - [ ] SRT/JSON timing manifest (text) banana.
-- [ ] Part 2/3 ko bhi isi VO-design format me convert karna (jab user bole).
+- [ ] Part 3 full render — sirf sample + footage approve hone ke baad.
+- [ ] Part 1 / Part 2 ke samples + full (agar abhi tak pending hain) — same sequence.
 - [ ] Kaam pura hone par yeh note delete karna (user ke bolne par).

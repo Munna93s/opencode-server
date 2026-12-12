@@ -47,7 +47,15 @@ Media rule: Sirf text/scripts repo pe push karenge, badi media files local rakhe
 
 ---
 
-## STATUS: EP1 PART 2 — INCOMPLETE ❌
+## STATUS UPDATE — 12 Dec 2026 (subah)
+
+- **Part 2 (brush/datun, "bina brush bina shampoo")** — user ke mutabik **subah ho gaya ✅** (video/script user ke paas; local media repo pe nahi).
+- **Part 3 (ameer vs gareeb + ittar/grooming)** — **STARTED.** Script ab full delivery-cue VO-design format me (`docs/dastan-ep1-nahana-3part-vo-scripts.md`, Part 3). Beat map + on-screen text ready.
+- **Agla step:** Part 3 ka 30-sec VO sample (Gemini Charon) → user approval → footage preview → full render (rules 3–4 follow).
+
+---
+
+## STATUS: EP1 PART 2 — SCRIPT DONE (video local) ✅ (12 Dec)
 
 **Topic:** "100 saal pehle nahana — bina soap, bina shampoo, bina brush" (EP2, decided in research doc)
 
