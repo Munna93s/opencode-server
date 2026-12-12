@@ -14,8 +14,14 @@ _Generated 2026-11-19 22:26:04 from the OpenCode cloud runner._
 
 ## Setup / restore
 
-- `setup.sh` — installs every apt / pip / npm / pipx package listed above and restores the skills folder.
-- `requirements.txt` — exact `pip freeze` output used by `setup.sh`.
+- `setup.sh` — bootstraps `~/.config/opencode` from this repo, starts the watchers and the Hindi
+  dubber, then calls `scripts/restore-cpu-tools.sh`. It `exit 0`s after those essentials, so the
+  historical `[1/8]`–`[8/8]` full restore below no longer runs on boot.
+- `scripts/restore-cpu-tools.sh` — idempotent restore of every CPU skill dependency (skia, numpy,
+  pillow, scipy, yt-dlp, tesseract, opencv, imagemagick, espeak-ng, LTX-2 code clone). Run it with
+  `--verify` to print an ok/MISSING table. See `docs/cpu-toolchain.md` for the full manifest.
+- `requirements-cpu.txt` — the loose-pinned CPU skill stack that script installs.
+- `requirements.txt` — exact `pip freeze` output used by the old full `setup.sh` restore.
 - `skills/` — backup of `~/.config/opencode/skill` (the `opencode` and `report` skills ship with the CLI).
 - `clips/`, `viral_final/`, `gta6_clips.zip` — large binaries (`*.mp4`, `*.zip`) are gitignored and remain local only; captions, SRT, JSON and text manifests are backed up.
 

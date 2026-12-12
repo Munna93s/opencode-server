@@ -90,45 +90,19 @@ if [ -x "$SCRIPT_DIR/venvs/dubbing/bin/python" ]; then
   fi
 fi
 
-# --- Cinematic Skill (Moh4696/cinematic-skill, MIT; vendored into ./skills/cinematic-film) ---
-# Code-drawn narrated films: Skia renders every frame, so it runs on a CPU-only box.
-# Needs skia-python + numpy/pillow/scipy (user site, so plain `python3 scripts/...` works),
-# the EGL/GL libs Skia links against, and espeak-ng for the free scratch voice.
-# Source/attribution: templates/cinematic-skill.md
-if [ ! -f "$HOME/.config/opencode/skill/cinematic-film/scripts/engine.py" ]; then
-  echo "WARNING: cinematic-film skill not found under skills/" >&2
-else
-  _cine_py=0
-  python3 -c 'import skia, numpy, PIL, scipy' >/dev/null 2>&1 || _cine_py=1
-  if [ "$_cine_py" = "1" ]; then
-    echo "==> cinematic-film: installing skia-python + numpy/pillow/scipy"
-    python3 -m pip install --user --quiet --disable-pip-version-check \
-      "skia-python>=87.6" "numpy>=1.24" "pillow>=10" "scipy>=1.10" \
-      || echo "WARNING: cinematic-film python deps failed; run its scripts/check_setup.py" >&2
-  fi
-  _cine_libs=0
-  for _lib in /usr/lib/x86_64-linux-gnu/libEGL.so.1 /usr/lib/x86_64-linux-gnu/libGL.so.1; do
-    [ -e "$_lib" ] || _cine_libs=1
-  done
-  command -v espeak-ng >/dev/null 2>&1 || _cine_libs=1
-  if [ "$_cine_libs" = "1" ]; then
-    echo "==> cinematic-film: installing libegl1/libgl1/espeak-ng"
-    sudo apt-get update -qq >/dev/null 2>&1 || true
-    sudo apt-get install -y -qq libegl1 libgl1 libglvnd0 espeak-ng >/dev/null 2>&1 \
-      || echo "WARNING: cinematic-film system libs failed (skia import may break)" >&2
-  fi
-  python3 -c 'import skia, numpy, PIL, scipy; print("    cinematic-film ready: skia", skia.__version__)' \
-    || echo "WARNING: cinematic-film self-check failed; run scripts/check_setup.py" >&2
-fi
-
-# --- LTX-2 (Lightricks/LTX-2, open weights; code only) ---
-# 22B audio+video DiT. The repo is cloned for its CLI/docs/prompts, but inference
-# needs an NVIDIA GPU (24 GB+ VRAM) and ~66 GiB of gated Hugging Face weights —
-# impossible on this CPU-only runner. Skill: skills/ltx-2. Attribution: templates/ltx-2.md
-if [ "${WITH_LTX2:-1}" = "1" ] && [ ! -d "$HOME/LTX-2" ]; then
-  echo "==> LTX-2: cloning repo to ~/LTX-2 (code only, no weights)"
-  git clone --depth 1 --quiet https://github.com/Lightricks/LTX-2.git "$HOME/LTX-2" \
-    || echo "WARNING: LTX-2 clone failed; skills/ltx-2 still documents the commands" >&2
+# --- CPU toolchain: every skill dependency that runs without a GPU, restored idempotently ---
+# skia/numpy/pillow/scipy + libEGL/libGL + espeak-ng (cinematic-film), tesseract(+hin)
+# + pytesseract (ocr, car-reel-style), yt-dlp/opencv/youtube-transcript-api (watch-video,
+# beyondgtaclips, creator-seo), imagemagick, jq, plus the LTX-2 repo clone (code only —
+# its 22B model needs a GPU, see skills/ltx-2). Skips whatever is already installed.
+# Manifest: docs/cpu-toolchain.md · sources: templates/cinematic-skill.md, templates/ltx-2.md
+# Opt-in heavies: scripts/restore-cpu-tools.sh --with-remotion | --with-ollama | --all
+if [ -x "$SCRIPT_DIR/scripts/restore-cpu-tools.sh" ]; then
+  mkdir -p /tmp/opencode
+  _cpu_args=""
+  [ "${FULL_CPU_RESTORE:-0}" = "1" ] && _cpu_args="--all"   # + remotion node_modules + ollama models
+  bash "$SCRIPT_DIR/scripts/restore-cpu-tools.sh" $_cpu_args 2>&1 | tee -a /tmp/opencode/cpu-tools.log \
+    || echo "WARNING: CPU toolchain incomplete; see /tmp/opencode/cpu-tools.log" >&2
 fi
 
 echo "==> Essential OpenCode bootstrap complete (config/skills/watchers/permissions)."

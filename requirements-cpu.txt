@@ -1,0 +1,20 @@
+# CPU-only toolchain for the vendored skills — see docs/cpu-toolchain.md
+# Installed by scripts/restore-cpu-tools.sh (safe to re-run). No GPU needed for any of it.
+#
+# Deliberately NOT pinned to the 2026-11 freeze in requirements.txt: these are the
+# packages that must exist for the CPU skills to run, and loose pins keep working
+# when the runner image ships a newer Python (3.12 on ubuntu-latest, 3.14 here).
+
+skia-python>=87.6        # skills/cinematic-film — the whole film engine
+numpy>=1.24              # cinematic-film, image-vision, beyondgtaclips
+pillow>=10               # everything that touches a frame
+scipy>=1.10              # cinematic-film sound effects (faster path)
+
+yt-dlp                   # watch-video, creator-seo, ortha-clipper, beyondgtaclips, neonclipping
+opencv-python-headless   # beyondgtaclips frame work, upload_server, clip analysis
+pytesseract>=0.3.13      # skills/ocr, car-reel-style (needs the tesseract CLI too)
+youtube-transcript-api   # creator-seo, watch-video transcripts
+instaloader              # creator-seo Instagram research
+gallery-dl               # creator-seo / watch-video media fetch
+defusedxml               # instaloader / gallery-dl XML safety
+requests                 # misc skill scripts
