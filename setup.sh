@@ -90,17 +90,21 @@ if [ -x "$SCRIPT_DIR/venvs/dubbing/bin/python" ]; then
   fi
 fi
 
-# --- CPU toolchain: every skill dependency that runs without a GPU, restored idempotently ---
+# --- CPU toolchain: everything that runs without a GPU, restored idempotently ---
 # skia/numpy/pillow/scipy + libEGL/libGL + espeak-ng (cinematic-film), tesseract(+hin)
 # + pytesseract (ocr, car-reel-style), yt-dlp/opencv/youtube-transcript-api (watch-video,
-# beyondgtaclips, creator-seo), imagemagick, jq, plus the LTX-2 repo clone (code only —
-# its 22B model needs a GPU, see skills/ltx-2). Skips whatever is already installed.
+# beyondgtaclips, creator-seo), imagemagick, jq, remotion node_modules, ollama binary +
+# qwen2.5:7b/qwen2.5vl:3b (the models the rate-limit/vision fallbacks actually use), the
+# OpenMontage/Lemo-Opuscar/NeonClipping/OpenCut stacks, and the LTX-2 repo clone (code
+# only — its 22B model needs a GPU, see skills/ltx-2). ComfyUI/FaceFusion/Open-Sora stay
+# below the exit, on purpose. Skips whatever is already installed.
 # Manifest: docs/cpu-toolchain.md · sources: templates/cinematic-skill.md, templates/ltx-2.md
-# Opt-in heavies: scripts/restore-cpu-tools.sh --with-remotion | --with-ollama | --all
+# Knobs: SKIP_HEAVY_STACKS=1 (skip the 4 editor stacks), FULL_CPU_RESTORE=1 (also pull
+# qwen2.5-coder:7b + llama3.1:8b), WITH_LTX2=0 (skip the LTX clone).
 if [ -x "$SCRIPT_DIR/scripts/restore-cpu-tools.sh" ]; then
   mkdir -p /tmp/opencode
   _cpu_args=""
-  [ "${FULL_CPU_RESTORE:-0}" = "1" ] && _cpu_args="--all"   # + remotion node_modules + ollama models
+  [ "${FULL_CPU_RESTORE:-0}" = "1" ] && _cpu_args="--with-ollama"
   bash "$SCRIPT_DIR/scripts/restore-cpu-tools.sh" $_cpu_args 2>&1 | tee -a /tmp/opencode/cpu-tools.log \
     || echo "WARNING: CPU toolchain incomplete; see /tmp/opencode/cpu-tools.log" >&2
 fi

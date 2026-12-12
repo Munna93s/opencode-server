@@ -57,6 +57,18 @@ jobs:
             models/pyannote
           key: dubbing-models-v1
 
+      - name: Cache Ollama models + Remotion deps
+        uses: actions/cache@v4
+        with:
+          # The local fallback models restore-cpu-tools.sh pulls: qwen2.5:7b
+          # (last entry in rate-limit-fallback.json, no API key needed) and
+          # qwen2.5vl:3b (image-vision REST fallback), plus remotion-starter's
+          # node_modules. Cold run downloads ~7 GB once; warm runs skip it.
+          path: |
+            ~/.ollama/models
+            remotion-starter/node_modules
+          key: cpu-toolchain-v1
+
       - name: Restore Environment (setup.sh)
         env:
           # Installs the free dubbing stack (venv + models) and starts the app on
